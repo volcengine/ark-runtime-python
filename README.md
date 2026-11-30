@@ -290,6 +290,48 @@ client.chat.completions.create(
 )
 ```
 
+## Audio generation
+
+`client.audio_generation.create(...)` supports reference audio generation, audio
+separation, and video dubbing through `POST /api/v3/contents/generations`. It returns
+an `AudioGenerationResponse` with typed audio tracks, subtitle artifacts, and usage.
+This is a complete JSON response, not a task to poll or an SSE stream.
+
+Use a model or endpoint enabled for this API. For example, with `ARK_API_KEY`,
+`ARK_AUDIO_MODEL`, and `AUDIO_URL` set in your environment:
+
+```python
+import os
+from arkruntime import Ark
+from arkruntime.types.audio_generation import AudioRole
+
+with Ark.volc(timeout=600.0) as client:
+    result = client.audio_generation.create(
+        model=os.environ["ARK_AUDIO_MODEL"],
+        content=[
+            {"type": "text", "text": "Read this sentence aloud."},
+            {
+                "type": "audio_url",
+                "audio_url": {"url": os.environ["AUDIO_URL"]},
+                "role": AudioRole.reference_audio,
+            },
+        ],
+    )
+    print(result.content)
+```
+
+For asynchronous Python calls, use `AsyncArk` and
+`await client.audio_generation.create(...)`; the endpoint still returns the same
+complete JSON response. Optional arguments are omitted by default; passing `None`
+sends JSON `null`. Explicit `False`, `0`, and empty lists are preserved. The server
+validates scene-specific combinations; in particular, omit reference-only audio
+rate controls for separation and dubbing.
+
+The [audio generation example](./examples/volc/audio_generation.py) includes all
+three scenes and a `--async` option. It sends one real, potentially billable request
+only when run explicitly. Standard `extra_headers`, `extra_query`, `extra_body`,
+and per-request `timeout` options are supported.
+
 ## Batch inference
 
 `client.batch.*` provides a synchronous high-throughput path with per-model concurrency control and automatic retry on `408`/`409`/`429`/`5xx`. See the [batch examples](./examples/batch) for thread-pool and async fan-out patterns.

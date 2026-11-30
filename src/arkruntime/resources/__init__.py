@@ -3,6 +3,7 @@
 # License text: https://github.com/volcengine/ark-runtime-python/blob/main/LICENSE
 
 from .agents import Agents, AsyncAgents
+from .audio_generation import AsyncAudioGeneration, AudioGeneration
 from .batch import AsyncBatch, Batch
 from .chat import AsyncChat, Chat
 from .checkpoints import AsyncCheckpoints, Checkpoints
@@ -32,6 +33,8 @@ from .tokenization import AsyncTokenization, Tokenization
 from .vaults import AsyncCredentials, AsyncVaults, Credentials, Vaults
 
 __all__ = [
+    "AudioGeneration",
+    "AsyncAudioGeneration",
     "Checkpoints",
     "Chat",
     "AsyncCheckpoints",

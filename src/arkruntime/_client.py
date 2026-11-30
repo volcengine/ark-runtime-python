@@ -42,6 +42,7 @@ __all__ = ["Ark", "AsyncArk"]
 
 
 class Ark(SyncAPIClient):
+    audio_generation: resources.AudioGeneration
     beta: beta.Beta
     chat: resources.Chat
     embeddings: resources.Embeddings
@@ -118,6 +119,7 @@ class Ark(SyncAPIClient):
         self._certificate_manager: E2ECertificateManager | None = None
 
         self.beta = beta.Beta(self)
+        self.audio_generation = resources.AudioGeneration(self)
         self.chat = resources.Chat(self)
         self.embeddings = resources.Embeddings(self)
         self.tokenization = resources.Tokenization(self)
@@ -197,6 +199,7 @@ class Ark(SyncAPIClient):
 
 
 class AsyncArk(AsyncAPIClient):
+    audio_generation: resources.AsyncAudioGeneration
     beta: beta.AsyncBeta
     chat: resources.AsyncChat
     embeddings: resources.AsyncEmbeddings
@@ -273,6 +276,7 @@ class AsyncArk(AsyncAPIClient):
         self._certificate_manager: E2ECertificateManager | None = None
 
         self.beta = beta.AsyncBeta(self)
+        self.audio_generation = resources.AsyncAudioGeneration(self)
         self.chat = resources.AsyncChat(self)
         self.embeddings = resources.AsyncEmbeddings(self)
         self.tokenization = resources.AsyncTokenization(self)
@@ -304,12 +308,15 @@ class AsyncArk(AsyncAPIClient):
         """See :meth:`Ark.byteplus`."""
         return _from_cloud(cls, Cloud.BYTEPLUS, **kwargs)
 
-    def _get_endpoint_sts_token(self, endpoint_id: str):
+    def _get_endpoint_sts_token(self, endpoint_id: str, project_name: str = None):
         if self._sts_token_manager is None:
             if self.ak is None or self.sk is None:
                 raise ArkAPIError("must set ak and sk before get endpoint token.")
             self._sts_token_manager = StsTokenManager(self.ak, self.sk, self.region)
-        return self._sts_token_manager.get(endpoint_id)
+        resource_type: str = self.get_resource_type_by_endpoint_id(endpoint_id)
+        if resource_type == _PRESETENDPOINT_RESOURCE_TYPE and (project_name is None or project_name.strip() == ""):
+            raise ArkAPIError("must set project_name when get preset endpoint token.")
+        return self._sts_token_manager.get(endpoint_id, resource_type=resource_type, project_name=project_name)
 
     def _get_endpoint_certificate(self, endpoint_id: str) -> key_agreement_client:
         if self._certificate_manager is None:
@@ -332,6 +339,14 @@ class AsyncArk(AsyncAPIClient):
     async def get_model_breaker(self, model_name: str) -> ModelBreaker:
         async with self.model_breaker_lock:
             return self.model_breaker_map[model_name]
+
+    def get_resource_type_by_endpoint_id(self, endpoint_id: str) -> str:
+        if endpoint_id.startswith("ep-m-"):
+            return _PRESETENDPOINT_RESOURCE_TYPE
+        if endpoint_id.startswith("ep-"):
+            return _DEFAULT_RESOURCE_TYPE
+        # for model id, default to preset endpoint
+        return _PRESETENDPOINT_RESOURCE_TYPE
 
 
 def _from_cloud(cls, cloud: str, **kwargs):
