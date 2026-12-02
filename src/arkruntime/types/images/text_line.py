@@ -19,6 +19,14 @@ class TextLine(BaseModel):
     """
     Text-line bounds in base-image coordinates.
     """
+    unrotated_bounding_box: Optional[BoundingBox] = None
+    """
+    Fitted text bounds before rotation, in base-image coordinates. Null when unavailable.
+    """
+    rotation_angle: Optional[float] = None
+    """
+    Signed text-axis rotation in degrees. Zero for horizontal text, null when unavailable.
+    """
     runs: Optional[List[TextRun]] = None
     """
     Text segments with individual styles.
