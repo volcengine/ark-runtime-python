@@ -10,6 +10,7 @@ from typing import Optional
 
 from arkruntime._models import BaseModel
 
+from .completion_tokens_details import CompletionTokensDetails
 from .tool_usage import ToolUsage
 
 
@@ -17,6 +18,11 @@ class TaskUsage(BaseModel):
     completion_tokens: int
     """
     Tokens consumed by the completion.
+    """
+    completion_tokens_details: Optional[CompletionTokensDetails] = None
+    """
+    Geometry / texture breakdown of `completion_tokens`, returned by 3D
+    generation tasks. The two parts add up to `completion_tokens`.
     """
     total_tokens: int
     """

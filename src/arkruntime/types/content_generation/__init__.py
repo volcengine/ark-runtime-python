@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from .audio_role import AudioRole
 from .audio_url import AudioURL
+from .completion_tokens_details import CompletionTokensDetails
 from .content_generation_task import ContentGenerationTask
 from .content_item import ContentItem
 from .content_type import ContentType
@@ -33,6 +34,7 @@ from .video_url import VideoURL
 __all__ = [
     "AudioRole",
     "AudioURL",
+    "CompletionTokensDetails",
     "ContentGenerationTask",
     "ContentItem",
     "ContentType",
