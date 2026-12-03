@@ -121,12 +121,18 @@ class SessionThreads(SyncAPIResource):
         )
 
     def stream(
-        self, session_id: str, thread_id: str, *, timeout: Union[float, None] = None
+        self,
+        session_id: str,
+        thread_id: str,
+        *,
+        event_deltas: Union[List[str], None] = None,
+        timeout: Union[float, None] = None,
     ) -> Iterator[SessionStreamEvent]:
         """SSE stream scoped to one thread. Same shape as
         :meth:`SessionEvents.stream`: yields :class:`SessionStreamEvent`
         for each frame — ``event.type`` gives the wire event type,
-        ``event.data`` the parsed JSON payload."""
+        ``event.data`` the parsed JSON payload. ``event_deltas`` opts
+        into ``event_start`` / ``event_delta`` preview frames."""
         if not session_id:
             raise ValueError("session_id is required")
         if not thread_id:
@@ -138,7 +144,10 @@ class SessionThreads(SyncAPIResource):
             **self._client.default_headers(),
             "Accept": "text/event-stream",
         }
-        with client.stream("GET", url, headers=headers, timeout=timeout) as resp:
+        stream_kwargs: Dict[str, Any] = {"headers": headers, "timeout": timeout}
+        if event_deltas:
+            stream_kwargs["params"] = [("event_deltas", name) for name in event_deltas]
+        with client.stream("GET", url, **stream_kwargs) as resp:
             _raise_for_stream_status(self, resp)
             event_name = ""
             data_buf: List[str] = []
@@ -243,7 +252,12 @@ class AsyncSessionThreads(AsyncAPIResource):
         )
 
     async def stream(
-        self, session_id: str, thread_id: str, *, timeout: Union[float, None] = None
+        self,
+        session_id: str,
+        thread_id: str,
+        *,
+        event_deltas: Union[List[str], None] = None,
+        timeout: Union[float, None] = None,
     ) -> AsyncIterator[SessionStreamEvent]:
         """Async variant of :meth:`SessionThreads.stream`. Yields
         :class:`SessionStreamEvent` for each frame."""
@@ -258,7 +272,10 @@ class AsyncSessionThreads(AsyncAPIResource):
             **self._client.default_headers(),
             "Accept": "text/event-stream",
         }
-        async with client.stream("GET", url, headers=headers, timeout=timeout) as resp:
+        stream_kwargs: Dict[str, Any] = {"headers": headers, "timeout": timeout}
+        if event_deltas:
+            stream_kwargs["params"] = [("event_deltas", name) for name in event_deltas]
+        async with client.stream("GET", url, **stream_kwargs) as resp:
             await _araise_for_stream_status(self, resp)
             event_name = ""
             data_buf: List[str] = []
