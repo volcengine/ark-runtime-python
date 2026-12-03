@@ -36,11 +36,14 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, List, Optional, Type
+from typing import Any, Dict, List, Optional, Type, Union
 
 from pydantic import model_validator
 
 from arkruntime._models import BaseModel
+
+from .managed_agents_delta_event import ManagedAgentsDeltaEvent
+from .managed_agents_start_event import ManagedAgentsStartEvent
 
 
 class _DictCompatModel(BaseModel):
@@ -400,7 +403,7 @@ class ManagedAgentsUnknownSessionEvent(_SessionEventBase):
 # ---- Decoder dispatch -----------------------------------------------------
 
 
-_EVENT_TYPE_MAP: Dict[str, Type[_SessionEventBase]] = {
+_EVENT_TYPE_MAP: Dict[str, Type[BaseModel]] = {
     "session.status_running": ManagedAgentsSessionStatusRunningEvent,
     "session.status_idle": ManagedAgentsSessionStatusIdleEvent,
     "session.status_terminated": ManagedAgentsSessionStatusTerminatedEvent,
@@ -428,10 +431,14 @@ _EVENT_TYPE_MAP: Dict[str, Type[_SessionEventBase]] = {
     "span.outcome_evaluation_start": ManagedAgentsSpanOutcomeEvaluationStartEvent,
     "span.outcome_evaluation_ongoing": ManagedAgentsSpanOutcomeEvaluationOngoingEvent,
     "span.outcome_evaluation_end": ManagedAgentsSpanOutcomeEvaluationEndEvent,
+    "event_start": ManagedAgentsStartEvent,
+    "event_delta": ManagedAgentsDeltaEvent,
 }
 
 
-def decode_session_event(raw: Any) -> _SessionEventBase:
+def decode_session_event(
+    raw: Any,
+) -> Union[_SessionEventBase, ManagedAgentsStartEvent, ManagedAgentsDeltaEvent]:
     """Parse a raw SSE data payload into the concrete typed variant
     matching its ``type`` discriminator. Unknown / malformed payloads
     become :class:`ManagedAgentsUnknownSessionEvent` with the raw bytes

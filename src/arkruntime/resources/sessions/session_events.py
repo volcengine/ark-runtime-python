@@ -197,6 +197,7 @@ class SessionEvents(SyncAPIResource):
         self,
         session_id: str,
         *,
+        event_deltas: Union[List[str], None] = None,
         timeout: Union[float, None] = None,
     ) -> Iterator[SessionStreamEvent]:
         """Open the session's SSE event stream. Yields
@@ -206,6 +207,13 @@ class SessionEvents(SyncAPIResource):
         (dispatched via :func:`decode_session_event`). Caller iterates the
         returned generator; the underlying HTTP connection closes when
         the generator is exhausted or GC'd.
+
+        Pass ``event_deltas`` to opt into best-effort streamed previews:
+        whitelisted event types (``agent.message`` / ``agent.thinking``)
+        then emit ``event_start`` / ``event_delta`` frames, decoded as
+        :class:`~arkruntime.types.session.ManagedAgentsStartEvent`
+        /
+        :class:`~arkruntime.types.session.ManagedAgentsDeltaEvent`.
         """
         if not session_id:
             raise ValueError("session_id is required")
@@ -216,7 +224,10 @@ class SessionEvents(SyncAPIResource):
             **self._client.default_headers(),
             "Accept": "text/event-stream",
         }
-        with client.stream("GET", url, headers=headers, timeout=timeout) as resp:
+        stream_kwargs: Dict[str, Any] = {"headers": headers, "timeout": timeout}
+        if event_deltas:
+            stream_kwargs["params"] = [("event_deltas", name) for name in event_deltas]
+        with client.stream("GET", url, **stream_kwargs) as resp:
             _raise_for_stream_status(self, resp)
             event_name = ""
             data_buf: List[str] = []
@@ -306,6 +317,7 @@ class AsyncSessionEvents(AsyncAPIResource):
         self,
         session_id: str,
         *,
+        event_deltas: Union[List[str], None] = None,
         timeout: Union[float, None] = None,
     ) -> AsyncIterator[SessionStreamEvent]:
         """Async variant of :meth:`SessionEvents.stream`. Yields
@@ -319,7 +331,10 @@ class AsyncSessionEvents(AsyncAPIResource):
             **self._client.default_headers(),
             "Accept": "text/event-stream",
         }
-        async with client.stream("GET", url, headers=headers, timeout=timeout) as resp:
+        stream_kwargs: Dict[str, Any] = {"headers": headers, "timeout": timeout}
+        if event_deltas:
+            stream_kwargs["params"] = [("event_deltas", name) for name in event_deltas]
+        async with client.stream("GET", url, **stream_kwargs) as resp:
             await _araise_for_stream_status(self, resp)
             event_name = ""
             data_buf: List[str] = []

@@ -98,3 +98,46 @@ async def test_async_session_thread_stream_propagates_default_headers() -> None:
 
     assert len(requests) == 1
     _assert_stream_headers(requests[0])
+
+
+def test_session_thread_stream_forwards_event_deltas_query() -> None:
+    session_id = str(uuid4())
+    thread_id = str(uuid4())
+    requests = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(200, headers={"content-type": "text/event-stream"}, text="")
+
+    client = _SyncClient(httpx.MockTransport(handle))
+    assert (
+        list(SessionThreads(client).stream(session_id, thread_id, event_deltas=["agent.message", "agent.thinking"]))
+        == []
+    )
+    client._client.close()
+
+    assert len(requests) == 1
+    assert requests[0].url.params.get_list("event_deltas") == ["agent.message", "agent.thinking"]
+
+
+@pytest.mark.asyncio
+async def test_async_session_thread_stream_forwards_event_deltas_query() -> None:
+    session_id = str(uuid4())
+    thread_id = str(uuid4())
+    requests = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(200, headers={"content-type": "text/event-stream"}, text="")
+
+    client = _AsyncClient(httpx.MockTransport(handle))
+    assert [
+        frame
+        async for frame in AsyncSessionThreads(client).stream(
+            session_id, thread_id, event_deltas=["agent.message", "agent.thinking"]
+        )
+    ] == []
+    await client._client.aclose()
+
+    assert len(requests) == 1
+    assert requests[0].url.params.get_list("event_deltas") == ["agent.message", "agent.thinking"]
