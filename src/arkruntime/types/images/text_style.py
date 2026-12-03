@@ -30,3 +30,11 @@ class TextStyle(BaseModel):
     strikethrough: Optional[bool] = None
     shadow: Optional[bool] = None
     translucent: Optional[bool] = None
+    font_size: Optional[float] = None
+    """
+    Estimated font size in pixels, fitted once per line and shared by its runs. Omitted when unavailable.
+    """
+    letter_spacing: Optional[float] = None
+    """
+    Estimated spacing between characters in pixels, fitted once per line and shared by its runs. Omitted when unavailable.
+    """
