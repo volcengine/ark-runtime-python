@@ -13,19 +13,26 @@ from arkruntime._models import BaseModel
 from .agent_with_upgrades import AgentWithUpgrades
 from .environment_with_upgrades import EnvironmentWithUpgrades
 from .managed_agents_event_params import ManagedAgentsEventParams
+from .sandbox_binding import SandboxBinding
 
 
 class CreateSessionUpgradeRequest(BaseModel):
     """
     发起一次已有 Session 的运行配置升级。
 
-    `agent` / `environment` / `vault_ids` 至少提供一个作为升级目标，全部省略
+    `agent` / `environment` / `vault_ids` / `sandbox` 至少提供一个作为升级目标，全部省略
     返回 400 `MissingUpgradeTarget`（只传 `initial_events` 不算升级目标）。
-    Session 必须处于 `idle` 且上一轮 turn 以 `end_turn` 收尾，否则返回 403
-    `SessionNotIdle` / `SessionNotEndTurn`；同一 Session 上一次升级尚未收敛时
-    返回 403 `UpgradeInProgress`。
+    Session 须处于 `idle`。普通 Loop Session 换绑时，上一轮须已 `end_turn`，或尚未运行首轮。
+    未满足升级就绪条件时返回 403 `SessionNotIdle` / `SessionNotEndTurn`，上次升级仍在进行时返回 403 `UpgradeInProgress`。
     """
 
+    sandbox: Optional[SandboxBinding] = None
+    """
+    已绑定独立沙箱的 Session 单独传当前 ID 时返回当前视图；传当前 ID 也可同时提交该 Session 支持的配置升级。
+    普通 Loop Session 可传不同 ID 换绑。源和目标须为同账号、同项目、同泳道的 ready Loop 沙箱，目标物理状态须为 running。
+    换绑须单独提交，不能同时传 agent、vault_ids（即使为空列表）或非空 initial_events。
+    沙箱绑定不能与 environment、environment_id 或 resources 同传。
+    """
     agent: Optional[AgentWithUpgrades] = None
     """
     目标 Agent 运行配置。

@@ -19,7 +19,7 @@ class UpdateEnvironmentRequest(BaseModel):
     更新 Environment 的请求体。语义：
     - 省略字段 = 保留原值
     - `description` 显式空字符串或 null = 清空
-    - `config` 嵌套字段按 patch 处理
+    - `config` 嵌套字段按 patch 处理；更新为 16x / 32x 需要账号已获对应规格权限
     - `metadata` 走 patch
     """
 

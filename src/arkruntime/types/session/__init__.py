@@ -13,6 +13,7 @@ from .agent_context_management_policy import AgentContextManagementPolicy
 from .agent_identifier import AgentIdentifier
 from .agent_ref import AgentRef
 from .agent_with_upgrades import AgentWithUpgrades
+from .archive_session_request import ArchiveSessionRequest
 from .base64_document_source import Base64DocumentSource
 from .base64_image_source import Base64ImageSource
 from .base64_video_source import Base64VideoSource
@@ -39,8 +40,13 @@ from .environment_with_upgrades import EnvironmentWithUpgrades
 from .file_document_source import FileDocumentSource
 from .file_image_source import FileImageSource
 from .file_video_source import FileVideoSource
+from .fork_agent_overrides import ForkAgentOverrides
+from .fork_session_request import ForkSessionRequest
+from .forked_from import ForkedFrom
 from .get_session_checkpoint_response import GetSessionCheckpointResponse
 from .image_source import ImageSource
+from .initial_define_outcome import InitialDefineOutcome
+from .initial_user_message import InitialUserMessage
 from .list_session_checkpoints_response import ListSessionCheckpointsResponse
 from .list_session_events_response_wire import ListSessionEventsResponseWire
 from .list_session_resources_response import ListSessionResourcesResponse
@@ -102,15 +108,20 @@ from .model_overrides import ModelOverrides
 from .model_upgrades import ModelUpgrades
 from .override_token_limits import OverrideTokenLimits
 from .plain_text_document_source import PlainTextDocumentSource
+from .sandbox_binding import SandboxBinding
 from .search_result_citations import SearchResultCitations
 from .search_result_content import SearchResultContent
 from .send_session_events_request import SendSessionEventsRequest
 from .send_session_events_response import SendSessionEventsResponse
+from .server_tool_use import ServerToolUse
 from .session import Session
 from .session_checkpoint import SessionCheckpoint
+from .session_initial_event import SessionInitialEvent
+from .session_initial_events import SessionInitialEvents
 from .session_resource import SessionResource
 from .session_resource_access import SessionResourceAccess
 from .session_resource_type import SessionResourceType
+from .session_stats import SessionStats
 from .session_status import SessionStatus
 from .session_thread import SessionThread
 from .session_thread_status import SessionThreadStatus
@@ -121,6 +132,7 @@ from .update_session_request import UpdateSessionRequest
 from .url_document_source import UrlDocumentSource
 from .url_image_source import UrlImageSource
 from .url_video_source import UrlVideoSource
+from .video_generate_usage import VideoGenerateUsage
 from .video_source import VideoSource
 
 __all__ = [
@@ -131,6 +143,7 @@ __all__ = [
     "AgentIdentifier",
     "AgentRef",
     "AgentWithUpgrades",
+    "ArchiveSessionRequest",
     "Base64DocumentSource",
     "Base64ImageSource",
     "Base64VideoSource",
@@ -157,8 +170,13 @@ __all__ = [
     "FileDocumentSource",
     "FileImageSource",
     "FileVideoSource",
+    "ForkAgentOverrides",
+    "ForkSessionRequest",
+    "ForkedFrom",
     "GetSessionCheckpointResponse",
     "ImageSource",
+    "InitialDefineOutcome",
+    "InitialUserMessage",
     "ListSessionCheckpointsResponse",
     "ListSessionEventsResponseWire",
     "ListSessionResourcesResponse",
@@ -202,15 +220,20 @@ __all__ = [
     "ModelUpgrades",
     "OverrideTokenLimits",
     "PlainTextDocumentSource",
+    "SandboxBinding",
     "SearchResultCitations",
     "SearchResultContent",
     "SendSessionEventsRequest",
     "SendSessionEventsResponse",
+    "ServerToolUse",
     "Session",
     "SessionCheckpoint",
+    "SessionInitialEvent",
+    "SessionInitialEvents",
     "SessionResource",
     "SessionResourceAccess",
     "SessionResourceType",
+    "SessionStats",
     "SessionStatus",
     "SessionThread",
     "SessionThreadStatus",
@@ -221,6 +244,7 @@ __all__ = [
     "UrlDocumentSource",
     "UrlImageSource",
     "UrlVideoSource",
+    "VideoGenerateUsage",
     "VideoSource",
 ]
 

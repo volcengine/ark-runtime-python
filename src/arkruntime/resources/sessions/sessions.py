@@ -6,10 +6,11 @@ from urllib.parse import quote
 from ..._base_client import make_request_options
 from ..._compat import cached_property
 from ..._managed_agents_serialize import dump_body
-from ..._resource import AsyncAPIResource, SyncAPIResource
 from ..._types import NOT_GIVEN, NotGiven
+from ...types.session import SandboxBinding, SessionInitialEvents
 from ...types.session.agent_identifier import AgentIdentifier
 from ...types.session.agent_with_upgrades import AgentWithUpgrades
+from ...types.session.archive_session_request import ArchiveSessionRequest
 from ...types.session.checkpoint_restore_config import CheckpointRestoreConfig
 from ...types.session.delete_session_response import DeleteSessionResponse
 from ...types.session.environment_with_upgrades import EnvironmentWithUpgrades
@@ -20,6 +21,7 @@ from ...types.session.session import Session
 from ...types.session.session_resource import SessionResource
 from ...types.session.session_status import SessionStatus
 from ...types.session.tag import Tag
+from ..session_fork import AsyncSessionFork, SessionFork
 from .session_events import AsyncSessionEvents, SessionEvents
 from .session_resources import AsyncSessionResources, SessionResources
 from .session_threads import AsyncSessionThreads, SessionThreads
@@ -31,6 +33,8 @@ _PREFIX = "/sessions"
 
 def _list_query(
     *,
+    sandbox_id: str | NotGiven = NOT_GIVEN,
+    sandbox_instance_id: str | NotGiven = NOT_GIVEN,
     include_archived: bool | NotGiven = NOT_GIVEN,
     agent_id=NOT_GIVEN,
     agent_version=NOT_GIVEN,
@@ -62,10 +66,14 @@ def _list_query(
             q[k] = v
     if include_archived is not NOT_GIVEN and include_archived is not None:
         q["include_archived"] = include_archived
+    if sandbox_id is not NOT_GIVEN and sandbox_id is not None:
+        q["sandbox.sandbox_id"] = sandbox_id
+    if sandbox_instance_id is not NOT_GIVEN and sandbox_instance_id is not None:
+        q["sandbox_instance_id"] = sandbox_instance_id
     return q
 
 
-class Sessions(SyncAPIResource):
+class Sessions(SessionFork):
     @cached_property
     def resources(self) -> SessionResources:
         return SessionResources(self._client)
@@ -89,6 +97,9 @@ class Sessions(SyncAPIResource):
         vault_ids: Optional[List[str]] | NotGiven = NOT_GIVEN,
         checkpoint_id: Optional[str] | NotGiven = NOT_GIVEN,
         checkpoint_restore_config: Optional[CheckpointRestoreConfig] | NotGiven = NOT_GIVEN,
+        sandbox: SandboxBinding | dict | NotGiven = NOT_GIVEN,
+        sandbox_instance_id: str | NotGiven = NOT_GIVEN,
+        initial_events: SessionInitialEvents | NotGiven = NOT_GIVEN,
         extra_headers=None,
         extra_query=None,
         extra_body=None,
@@ -109,6 +120,9 @@ class Sessions(SyncAPIResource):
                     "environment_id": environment_id,
                     "tags": tags,
                     "resources": resources,
+                    "initial_events": initial_events,
+                    "sandbox_instance_id": sandbox_instance_id,
+                    "sandbox": sandbox,
                     "title": title,
                     "vault_ids": vault_ids,
                     "checkpoint_id": checkpoint_id,
@@ -122,14 +136,25 @@ class Sessions(SyncAPIResource):
         )
 
     def retrieve(
-        self, session_id: str, *, extra_headers=None, extra_query=None, extra_body=None, timeout=None
+        self,
+        session_id: str,
+        *,
+        sandbox_id: str | NotGiven = NOT_GIVEN,
+        extra_headers=None,
+        extra_query=None,
+        extra_body=None,
+        timeout=None,
     ) -> Session:
         if not session_id:
             raise ValueError("session_id is required")
         return self._get(
             f"{_PREFIX}/{session_id}",
             options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+                query={"sandbox.sandbox_id": sandbox_id} if isinstance(sandbox_id, str) else None,
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
             ),
             cast_to=Session,
         )
@@ -137,6 +162,8 @@ class Sessions(SyncAPIResource):
     def list(
         self,
         *,
+        sandbox_id: str | NotGiven = NOT_GIVEN,
+        sandbox_instance_id: str | NotGiven = NOT_GIVEN,
         include_archived: bool | NotGiven = NOT_GIVEN,
         agent_id=NOT_GIVEN,
         agent_version=NOT_GIVEN,
@@ -158,6 +185,8 @@ class Sessions(SyncAPIResource):
             _PREFIX,
             options=make_request_options(
                 query=_list_query(
+                    sandbox_id=sandbox_id,
+                    sandbox_instance_id=sandbox_instance_id,
                     include_archived=include_archived,
                     agent_id=agent_id,
                     agent_version=agent_version,
@@ -183,6 +212,7 @@ class Sessions(SyncAPIResource):
         self,
         session_id: str,
         *,
+        sandbox: SandboxBinding | dict | NotGiven = NOT_GIVEN,
         tags=NOT_GIVEN,
         title=NOT_GIVEN,
         extra_headers=None,
@@ -194,7 +224,7 @@ class Sessions(SyncAPIResource):
             raise ValueError("session_id is required")
         return self._post(
             f"{_PREFIX}/{session_id}",
-            body=dump_body({"tags": tags, "title": title}),
+            body=dump_body({"tags": tags, "title": title, "sandbox": sandbox}),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
@@ -209,6 +239,7 @@ class Sessions(SyncAPIResource):
         environment: Optional[EnvironmentWithUpgrades] | NotGiven = NOT_GIVEN,
         vault_ids: Optional[List[str]] | NotGiven = NOT_GIVEN,
         initial_events: Optional[List[ManagedAgentsEventParams]] | NotGiven = NOT_GIVEN,
+        sandbox: SandboxBinding | dict | NotGiven = NOT_GIVEN,
         extra_headers=None,
         extra_query=None,
         extra_body=None,
@@ -216,8 +247,11 @@ class Sessions(SyncAPIResource):
     ) -> Session:
         """Upgrade an existing Session's runtime configuration.
 
-        At least one of ``agent``, ``environment``, or ``vault_ids`` must be
-        provided. Agent and environment IDs must match the current Session.
+        Provide ``agent``, ``environment``, ``vault_ids``, or ``sandbox``.
+        Pass the current sandbox ID alone to read the existing binding.
+        To move a Loop session, pass only the target sandbox binding and
+        poll the session until it is idle with that target ID.
+        Agent and environment IDs must match the current Session.
         Agent array fields use whole-list replacement semantics: an explicit
         ``[]`` clears the list, while an omitted field keeps its current value.
         ``vault_ids`` may only refresh the currently bound set; it cannot
@@ -234,6 +268,7 @@ class Sessions(SyncAPIResource):
                     "agent": agent,
                     "environment": environment,
                     "vault_ids": vault_ids,
+                    "sandbox": sandbox,
                     "initial_events": initial_events,
                 }
             ),
@@ -256,20 +291,29 @@ class Sessions(SyncAPIResource):
             cast_to=DeleteSessionResponse,
         )
 
-    def archive(self, session_id: str, *, extra_headers=None, extra_query=None, timeout=None) -> Session:
-        """Archive this session; the POST has no request body."""
+    def archive(
+        self,
+        session_id: str,
+        *,
+        request: ArchiveSessionRequest | dict | None = None,
+        extra_headers=None,
+        extra_query=None,
+        timeout=None,
+    ) -> Session:
+        """Archive the session with an optional sandbox binding assertion."""
+        body = request.to_dict(mode="json") if isinstance(request, ArchiveSessionRequest) else request
         if not session_id:
             raise ValueError("session_id is required")
         return self._post(
             f"{_PREFIX}/{quote(session_id, safe='')}/archive",
             # Raw empty bytes bypass the client's default empty JSON object.
-            body=b"",  # type: ignore[arg-type]
+            body=b"" if body is None else body,  # type: ignore[arg-type]
             options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
             cast_to=Session,
         )
 
 
-class AsyncSessions(AsyncAPIResource):
+class AsyncSessions(AsyncSessionFork):
     @cached_property
     def resources(self) -> AsyncSessionResources:
         return AsyncSessionResources(self._client)
@@ -293,6 +337,9 @@ class AsyncSessions(AsyncAPIResource):
         vault_ids=NOT_GIVEN,
         checkpoint_id=NOT_GIVEN,
         checkpoint_restore_config=NOT_GIVEN,
+        sandbox: SandboxBinding | dict | NotGiven = NOT_GIVEN,
+        sandbox_instance_id: str | NotGiven = NOT_GIVEN,
+        initial_events: SessionInitialEvents | NotGiven = NOT_GIVEN,
         extra_headers=None,
         extra_query=None,
         extra_body=None,
@@ -306,6 +353,9 @@ class AsyncSessions(AsyncAPIResource):
                     "environment_id": environment_id,
                     "tags": tags,
                     "resources": resources,
+                    "initial_events": initial_events,
+                    "sandbox_instance_id": sandbox_instance_id,
+                    "sandbox": sandbox,
                     "title": title,
                     "vault_ids": vault_ids,
                     "checkpoint_id": checkpoint_id,
@@ -319,14 +369,25 @@ class AsyncSessions(AsyncAPIResource):
         )
 
     async def retrieve(
-        self, session_id: str, *, extra_headers=None, extra_query=None, extra_body=None, timeout=None
+        self,
+        session_id: str,
+        *,
+        sandbox_id: str | NotGiven = NOT_GIVEN,
+        extra_headers=None,
+        extra_query=None,
+        extra_body=None,
+        timeout=None,
     ) -> Session:
         if not session_id:
             raise ValueError("session_id is required")
         return await self._get(
             f"{_PREFIX}/{session_id}",
             options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+                query={"sandbox.sandbox_id": sandbox_id} if isinstance(sandbox_id, str) else None,
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
             ),
             cast_to=Session,
         )
@@ -334,6 +395,8 @@ class AsyncSessions(AsyncAPIResource):
     async def list(
         self,
         *,
+        sandbox_id: str | NotGiven = NOT_GIVEN,
+        sandbox_instance_id: str | NotGiven = NOT_GIVEN,
         include_archived: bool | NotGiven = NOT_GIVEN,
         agent_id=NOT_GIVEN,
         agent_version=NOT_GIVEN,
@@ -355,6 +418,8 @@ class AsyncSessions(AsyncAPIResource):
             _PREFIX,
             options=make_request_options(
                 query=_list_query(
+                    sandbox_id=sandbox_id,
+                    sandbox_instance_id=sandbox_instance_id,
                     include_archived=include_archived,
                     agent_id=agent_id,
                     agent_version=agent_version,
@@ -380,6 +445,7 @@ class AsyncSessions(AsyncAPIResource):
         self,
         session_id: str,
         *,
+        sandbox: SandboxBinding | dict | NotGiven = NOT_GIVEN,
         tags=NOT_GIVEN,
         title=NOT_GIVEN,
         extra_headers=None,
@@ -391,7 +457,7 @@ class AsyncSessions(AsyncAPIResource):
             raise ValueError("session_id is required")
         return await self._post(
             f"{_PREFIX}/{session_id}",
-            body=dump_body({"tags": tags, "title": title}),
+            body=dump_body({"tags": tags, "title": title, "sandbox": sandbox}),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
@@ -406,6 +472,7 @@ class AsyncSessions(AsyncAPIResource):
         environment: Optional[EnvironmentWithUpgrades] | NotGiven = NOT_GIVEN,
         vault_ids: Optional[List[str]] | NotGiven = NOT_GIVEN,
         initial_events: Optional[List[ManagedAgentsEventParams]] | NotGiven = NOT_GIVEN,
+        sandbox: SandboxBinding | dict | NotGiven = NOT_GIVEN,
         extra_headers=None,
         extra_query=None,
         extra_body=None,
@@ -413,8 +480,11 @@ class AsyncSessions(AsyncAPIResource):
     ) -> Session:
         """Upgrade an existing Session's runtime configuration.
 
-        At least one of ``agent``, ``environment``, or ``vault_ids`` must be
-        provided. Agent and environment IDs must match the current Session.
+        Provide ``agent``, ``environment``, ``vault_ids``, or ``sandbox``.
+        Pass the current sandbox ID alone to read the existing binding.
+        To move a Loop session, pass only the target sandbox binding and
+        poll the session until it is idle with that target ID.
+        Agent and environment IDs must match the current Session.
         Agent array fields use whole-list replacement semantics: an explicit
         ``[]`` clears the list, while an omitted field keeps its current value.
         ``vault_ids`` may only refresh the currently bound set; it cannot
@@ -431,6 +501,7 @@ class AsyncSessions(AsyncAPIResource):
                     "agent": agent,
                     "environment": environment,
                     "vault_ids": vault_ids,
+                    "sandbox": sandbox,
                     "initial_events": initial_events,
                 }
             ),
@@ -453,14 +524,23 @@ class AsyncSessions(AsyncAPIResource):
             cast_to=DeleteSessionResponse,
         )
 
-    async def archive(self, session_id: str, *, extra_headers=None, extra_query=None, timeout=None) -> Session:
-        """Archive this session; the POST has no request body."""
+    async def archive(
+        self,
+        session_id: str,
+        *,
+        request: ArchiveSessionRequest | dict | None = None,
+        extra_headers=None,
+        extra_query=None,
+        timeout=None,
+    ) -> Session:
+        """Archive the session with an optional sandbox binding assertion."""
+        body = request.to_dict(mode="json") if isinstance(request, ArchiveSessionRequest) else request
         if not session_id:
             raise ValueError("session_id is required")
         return await self._post(
             f"{_PREFIX}/{quote(session_id, safe='')}/archive",
             # Raw empty bytes bypass the client's default empty JSON object.
-            body=b"",  # type: ignore[arg-type]
+            body=b"" if body is None else body,  # type: ignore[arg-type]
             options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
             cast_to=Session,
         )

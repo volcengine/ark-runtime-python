@@ -15,6 +15,7 @@ from ...types.environment.env_config import EnvConfig
 from ...types.environment.environment import Environment
 from ...types.environment.environment_scope import EnvironmentScope
 from ...types.environment.list_environments_response import ListEnvironmentsResponse
+from ..environment_builds import AsyncEnvironmentBuilds, EnvironmentBuilds
 from .work import AsyncEnvironmentWork, EnvironmentWork
 
 __all__ = ["Environments", "AsyncEnvironments"]
@@ -22,7 +23,9 @@ __all__ = ["Environments", "AsyncEnvironments"]
 _ENV_PREFIX = "/environments"
 
 
-def _list_query(*, include_archived: bool | NotGiven = NOT_GIVEN, limit=NOT_GIVEN, page=NOT_GIVEN) -> dict:
+def _list_query(
+    *, tag: str | NotGiven = NOT_GIVEN, include_archived: bool | NotGiven = NOT_GIVEN, limit=NOT_GIVEN, page=NOT_GIVEN
+) -> dict:
     q: dict = {}
     if limit is not NOT_GIVEN and limit is not None:
         q["limit"] = limit
@@ -30,10 +33,16 @@ def _list_query(*, include_archived: bool | NotGiven = NOT_GIVEN, limit=NOT_GIVE
         q["page"] = page
     if include_archived is not NOT_GIVEN and include_archived is not None:
         q["include_archived"] = include_archived
+    if tag is not NOT_GIVEN and tag is not None:
+        q["tag"] = tag
     return q
 
 
 class Environments(SyncAPIResource):
+    @cached_property
+    def builds(self) -> EnvironmentBuilds:
+        return EnvironmentBuilds(self._client)
+
     @cached_property
     def work(self) -> EnvironmentWork:
         return EnvironmentWork(self._client)
@@ -78,6 +87,7 @@ class Environments(SyncAPIResource):
     def list(
         self,
         *,
+        tag: str | NotGiven = NOT_GIVEN,
         include_archived: bool | NotGiven = NOT_GIVEN,
         limit=NOT_GIVEN,
         page=NOT_GIVEN,
@@ -89,7 +99,7 @@ class Environments(SyncAPIResource):
         return self._get(
             _ENV_PREFIX,
             options=make_request_options(
-                query=_list_query(include_archived=include_archived, limit=limit, page=page),
+                query=_list_query(tag=tag, include_archived=include_archived, limit=limit, page=page),
                 extra_headers=extra_headers,
                 extra_query=extra_query,
                 extra_body=extra_body,
@@ -153,6 +163,10 @@ class Environments(SyncAPIResource):
 
 class AsyncEnvironments(AsyncAPIResource):
     @cached_property
+    def builds(self) -> AsyncEnvironmentBuilds:
+        return AsyncEnvironmentBuilds(self._client)
+
+    @cached_property
     def work(self) -> AsyncEnvironmentWork:
         return AsyncEnvironmentWork(self._client)
 
@@ -196,6 +210,7 @@ class AsyncEnvironments(AsyncAPIResource):
     async def list(
         self,
         *,
+        tag: str | NotGiven = NOT_GIVEN,
         include_archived: bool | NotGiven = NOT_GIVEN,
         limit=NOT_GIVEN,
         page=NOT_GIVEN,
@@ -207,7 +222,7 @@ class AsyncEnvironments(AsyncAPIResource):
         return await self._get(
             _ENV_PREFIX,
             options=make_request_options(
-                query=_list_query(include_archived=include_archived, limit=limit, page=page),
+                query=_list_query(tag=tag, include_archived=include_archived, limit=limit, page=page),
                 extra_headers=extra_headers,
                 extra_query=extra_query,
                 extra_body=extra_body,

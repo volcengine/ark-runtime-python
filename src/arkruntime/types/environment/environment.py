@@ -12,6 +12,7 @@ from arkruntime._models import BaseModel
 
 from .env_config import EnvConfig
 from .environment_scope import EnvironmentScope
+from .tag import Tag
 
 
 class Environment(BaseModel):
@@ -19,9 +20,17 @@ class Environment(BaseModel):
     ARK Managed Agents 控制面 Environment 资源。
     """
 
+    tag: Optional[Tag] = None
+    """
+    资源来源：template 为平台只读场景模板，environment 为用户环境。旧服务可省略。
+    """
+    template_version: Optional[str] = None
+    """
+    仅模板项返回最新业务版本（如 1.10）；创建实例时连同 id 传 template_id/template_version。
+    """
     id: str
     """
-    Environment ID，形如 `env-...`。
+    资源 ID；tag=template 时是场景 template_id，否则形如 `env-...`。
     """
     type: Literal["environment"]
     """

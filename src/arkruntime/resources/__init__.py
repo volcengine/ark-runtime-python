@@ -4,6 +4,7 @@
 
 from .agents import Agents, AsyncAgents
 from .audio_generation import AsyncAudioGeneration, AudioGeneration
+from .base_templates import AsyncBaseTemplates, BaseTemplates
 from .batch import AsyncBatch, Batch
 from .chat import AsyncChat, Chat
 from .checkpoints import AsyncCheckpoints, Checkpoints
@@ -20,6 +21,9 @@ from .memory_stores import (
 )
 from .multimodal_embeddings import AsyncMultimodalEmbeddings, MultimodalEmbeddings
 from .responses import AsyncInputItems, AsyncResponses, InputItems, Responses
+from .sandbox_instances import AsyncSandboxInstances, SandboxInstances
+from .sandbox_metrics import AsyncSandboxMetrics, SandboxMetrics
+from .sandbox_snapshots import AsyncSandboxSnapshots, SandboxSnapshots
 from .sessions import (
     AsyncSessionEvents,
     AsyncSessionResources,
@@ -68,6 +72,14 @@ __all__ = [
     "AsyncMemoryStores",
     "Memories",
     "AsyncMemories",
+    "SandboxInstances",
+    "AsyncSandboxInstances",
+    "SandboxSnapshots",
+    "AsyncSandboxSnapshots",
+    "BaseTemplates",
+    "AsyncBaseTemplates",
+    "SandboxMetrics",
+    "AsyncSandboxMetrics",
     "Sessions",
     "AsyncSessions",
     "SessionResources",

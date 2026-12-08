@@ -11,11 +11,12 @@ from typing import Optional
 from arkruntime._models import BaseModel
 
 from .cache_creation import CacheCreation
+from .server_tool_use import ServerToolUse
 
 
 class SessionUsage(BaseModel):
     """
-    会话 token / 缓存用量。
+    会话累计用量；历史响应可省略运行时长和工具明细。
     """
 
     input_tokens: int
@@ -34,3 +35,5 @@ class SessionUsage(BaseModel):
     """
     缓存创建 token 明细。
     """
+    active_seconds: Optional[float] = None
+    server_tool_use: Optional[ServerToolUse] = None

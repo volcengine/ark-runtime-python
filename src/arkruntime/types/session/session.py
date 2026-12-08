@@ -8,9 +8,15 @@ from __future__ import annotations
 
 from typing import Dict, List, Literal, Optional
 
-from arkruntime._models import BaseModel
+from typing_extensions import Annotated
 
+from arkruntime._models import BaseModel
+from pydantic import Field
+
+from .forked_from import ForkedFrom
+from .sandbox_binding import SandboxBinding
 from .session_resource import SessionResource
+from .session_stats import SessionStats
 from .session_status import SessionStatus
 from .session_usage import SessionUsage
 from .tag import Tag
@@ -25,6 +31,20 @@ class Session(BaseModel):
     需要强类型时可自行反序列化到 agent 包的 `Agent`。
     """
 
+    forked_from: Optional[ForkedFrom] = None
+    """
+    分叉来源和实际历史边界。只有 Fork 创建的会话返回。
+    """
+    sandbox: Optional[SandboxBinding] = None
+    """
+    独立沙箱绑定；查询响应同时返回实际环境视图，互斥校验仅用于写请求。
+    """
+    sandbox_instance_id: Annotated[
+        Optional[str], Field(deprecated=True, max_length=128, pattern="^sbi-.+")
+    ] = None
+    """
+    已开白的共享 Codex 会话在旧 REST 响应中使用此字段回显绑定。读取绑定时也需识别 sandbox.sandbox_id。
+    """
     id: str
     """
     Session ID，形如 `sesn-...`。
@@ -37,7 +57,7 @@ class Session(BaseModel):
     """
     会话运行状态。
     """
-    environment_id: str
+    environment_id: Optional[str] = None
     """
     关联的 Environment ID。
     """
@@ -74,6 +94,7 @@ class Session(BaseModel):
     """
     累计 token / 缓存用量。
     """
+    stats: Optional[SessionStats] = None
     tags: Optional[List[Tag]] = None
     """
     资源标签。

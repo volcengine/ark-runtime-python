@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, Optional
 
 from arkruntime._models import BaseModel
 
@@ -26,4 +26,8 @@ class CreateSessionResourceRequest(BaseModel):
     file_id: str
     """
     已注册到 file-server 的 file_id。
+    """
+    mount_path: Optional[str] = None
+    """
+    相对 uploads 目录的文件挂载路径。省略时沿用服务端的默认路径。
     """
