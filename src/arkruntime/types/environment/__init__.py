@@ -6,21 +6,28 @@
 
 from __future__ import annotations
 
+from .access import Access
 from .create_environment_request import CreateEnvironmentRequest
 from .delete_environment_response import DeleteEnvironmentResponse
 from .env_config import EnvConfig
 from .env_config_type import EnvConfigType
 from .environment import Environment
+from .environment_build import EnvironmentBuild
+from .environment_build_status import EnvironmentBuildStatus
 from .environment_scope import EnvironmentScope
 from .environment_with_overrides import EnvironmentWithOverrides
 from .heartbeat_work_response import HeartbeatWorkResponse
+from .list_environment_builds_response import ListEnvironmentBuildsResponse
 from .list_environments_response import ListEnvironmentsResponse
 from .networking_config import NetworkingConfig
 from .networking_type import NetworkingType
 from .packages_config import PackagesConfig
 from .poll_work_empty_response import PollWorkEmptyResponse
 from .stop_work_body import StopWorkBody
+from .tag import Tag
+from .template_id import TemplateId
 from .tos_config import TosConfig
+from .tos_mount import TosMount
 from .update_environment_request import UpdateEnvironmentRequest
 from .volc_tag import VolcTag
 from .work_data import WorkData
@@ -29,21 +36,28 @@ from .work_state import WorkState
 from .work_stop_reason import WorkStopReason
 
 __all__ = [
+    "Access",
     "CreateEnvironmentRequest",
     "DeleteEnvironmentResponse",
     "EnvConfig",
     "EnvConfigType",
     "Environment",
+    "EnvironmentBuild",
+    "EnvironmentBuildStatus",
     "EnvironmentScope",
     "EnvironmentWithOverrides",
     "HeartbeatWorkResponse",
+    "ListEnvironmentBuildsResponse",
     "ListEnvironmentsResponse",
     "NetworkingConfig",
     "NetworkingType",
     "PackagesConfig",
     "PollWorkEmptyResponse",
     "StopWorkBody",
+    "Tag",
+    "TemplateId",
     "TosConfig",
+    "TosMount",
     "UpdateEnvironmentRequest",
     "VolcTag",
     "WorkData",

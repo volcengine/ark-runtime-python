@@ -8,11 +8,16 @@ from __future__ import annotations
 
 from typing import List, Optional
 
+from typing_extensions import Annotated
+
 from arkruntime._models import BaseModel
+from pydantic import Field
 
 from .agent_identifier import AgentIdentifier
 from .checkpoint_restore_config import CheckpointRestoreConfig
 from .environment_with_overrides import EnvironmentWithOverrides
+from .sandbox_binding import SandboxBinding
+from .session_initial_events import SessionInitialEvents
 from .session_resource import SessionResource
 from .tag import Tag
 
@@ -26,6 +31,16 @@ class CreateSessionRequest(BaseModel):
     - AgentRef 对象：`{"type":"agent","id":"agent_...","version":1}`
     """
 
+    sandbox: Optional[SandboxBinding] = None
+    """
+    创建时绑定，与 environment/environment_id 互斥。普通沙箱支持共享文件和会话私有记忆库。旧共享 Codex 沙箱仅支持文件。
+    """
+    sandbox_instance_id: Annotated[
+        Optional[str], Field(deprecated=True, max_length=128, pattern="^sbi-.+")
+    ] = None
+    """
+    已开白业务创建共享会话时使用的旧 REST 字段，与 environment/environment_id 互斥。仅传旧绑定时，environment、environment_id 和 resources 显式 null 均按省略处理。resources 仅支持已注册文件。两种绑定都传时，服务端要求 ID 一致。
+    """
     agent: Optional[AgentIdentifier] = None
     """
     Agent 标识。普通创建必填；携带 `checkpoint_id` 恢复时可省略。
@@ -42,6 +57,10 @@ class CreateSessionRequest(BaseModel):
     """
     关联的 Environment ID。与 `environment` 二选一；恢复时省略则继承快照。
     """
+    initial_events: Optional[SessionInitialEvents] = None
+    """
+    创建后投递到新会话的初始事件。
+    """
     environment: Optional[EnvironmentWithOverrides] = None
     """
     关联 Environment 的覆写引用。与 `environment_id` 二选一。
@@ -52,7 +71,7 @@ class CreateSessionRequest(BaseModel):
     """
     resources: Optional[List[SessionResource]] = None
     """
-    挂载资源列表。普通创建可指定；基于 Checkpoint 恢复时**必须省略**
+    挂载资源列表。绑定沙箱时，file 通过 file_id 引用并共享至 /mnt/session/uploads/。普通沙箱还支持通过 memory_store_id 绑定的会话私有记忆库，旧共享 Codex 仅支持文件。TOS 挂载在创建沙箱时配置。普通创建可指定；基于 Checkpoint 恢复时**必须省略**
     （同账号 / 跨账号都完整继承 Checkpoint 资源，显式传空数组也返回 400）。
     """
     title: Optional[str] = None

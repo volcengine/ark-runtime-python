@@ -10,6 +10,7 @@ from typing import List, Optional
 
 from arkruntime._models import BaseModel
 
+from .sandbox_binding import SandboxBinding
 from .tag import Tag
 
 
@@ -18,6 +19,10 @@ class UpdateSessionRequest(BaseModel):
     局部更新会话；所有字段均 optional，omit 表示保留。
     """
 
+    sandbox: Optional[SandboxBinding] = None
+    """
+    更新会话时仅校验当前沙箱 ID，不能与 environment/environment_id/resources 同传。换绑使用 Session 升级接口。
+    """
     tags: Optional[List[Tag]] = None
     """
     资源标签（整体替换）。

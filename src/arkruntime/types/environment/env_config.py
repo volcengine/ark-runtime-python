@@ -6,14 +6,19 @@
 
 from __future__ import annotations
 
-from typing import Dict, Optional
+from typing import Dict, List, Optional
+
+from typing_extensions import Annotated
 
 from arkruntime._models import BaseModel
+from pydantic import Field
 
 from .env_config_type import EnvConfigType
 from .networking_config import NetworkingConfig
 from .packages_config import PackagesConfig
+from .template_id import TemplateId
 from .tos_config import TosConfig
+from .tos_mount import TosMount
 
 
 class EnvConfig(BaseModel):
@@ -33,6 +38,18 @@ class EnvConfig(BaseModel):
     """
     启动时预装的依赖包。
     """
+    template_id: Optional[TemplateId] = None
+    """
+    逻辑基础镜像模板，支持 base 和 browser。
+    """
+    build_script: Optional[str] = None
+    """
+    安装依赖后执行的构建脚本。
+    """
+    spec: Optional[str] = None
+    """
+    创建时支持 1x、2x、4x、8x，缺省使用 1x。存量环境可返回较大规格。
+    """
     env: Optional[Dict[str, str]] = None
     """
     容器启动时注入的环境变量。
@@ -44,4 +61,8 @@ class EnvConfig(BaseModel):
     tos: Optional[TosConfig] = None
     """
     Environment outputs 的 TOS 存储配置。
+    """
+    mounts: Annotated[Optional[List[TosMount]], Field(max_length=1)] = None
+    """
+    cloud Environment 的客户 TOS 挂载；最多一项，更新时省略保留、[] 清空。
     """

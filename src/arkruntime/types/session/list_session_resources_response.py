@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from typing import List
+from typing import List, Optional
 
 from arkruntime._models import BaseModel
 
@@ -22,3 +22,5 @@ class ListSessionResourcesResponse(BaseModel):
     """
     已挂载的 SessionResource 列表。
     """
+    has_more: Optional[bool] = None
+    next_page: Optional[str] = None

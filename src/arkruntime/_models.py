@@ -502,6 +502,12 @@ def construct_type(*, value: object, type_: object) -> object:
 
         return value
 
+    if PYDANTIC_V2 and type_ is pydantic.AwareDatetime:
+        try:
+            return validate_type(type_=pydantic.AwareDatetime, value=value)
+        except pydantic.ValidationError:
+            return value
+
     if type_ == datetime:
         try:
             return parse_datetime(value)  # type: ignore
