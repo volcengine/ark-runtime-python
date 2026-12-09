@@ -20,3 +20,11 @@ All service-calling examples are grouped by cloud:
 The paired multimodal and sparse embedding examples default to `doubao-embedding-vision-251215` / `skylark-embedding-vision-251215`. The paired image examples default to `doubao-seedream-5-0-pro-260628` / `dola-seedream-5-0-pro-260628`. The paired video-generation examples default to `doubao-seedance-2-0-fast-260128` / `dreamina-seedance-2-0-fast-260128`.
 
 MCP is available in both clouds and its examples explicitly send `ark-beta-mcp: true`. Other built-in tools are CN-only: Web Search sends `ark-beta-web-search: true`, and Doubao App sends `ark-beta-doubao-app: true`.
+
+[`volc/systemone.py`](./volc/systemone.py) evaluates shared state with
+`client.systemone.evaluate`; `AsyncArk` exposes the same awaited method.
+Set `ARK_MODEL` to a model supporting System One. The example passes the temporary
+`ark-beta-systemone-api: true` header explicitly; the resource does not inject it.
+The response `id` equals the `X-Request-Id` header; `usage.input_tokens_details`
+reports cached input tokens and the text/image/audio split. Use
+`with_raw_response.evaluate` to inspect other response headers.

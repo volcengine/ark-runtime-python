@@ -12,6 +12,6 @@ from arkruntime._models import BaseModel
 
 
 class InputTokensDetails(BaseModel):
-    cached_tokens: int
+    cached_tokens: Optional[int] = None
     audio_tokens: Optional[int] = None
     audio_cached_tokens: Optional[int] = None

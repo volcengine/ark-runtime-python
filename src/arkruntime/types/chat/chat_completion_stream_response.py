@@ -25,10 +25,11 @@ class ChatCompletionStreamResponse(BaseModel):
     The object type. Always `chat.completion.chunk`.
     """
     choices: List[ChatCompletionStreamResponseChoice]
-    usage: Optional[CompletionUsage]
+    usage: Optional[CompletionUsage] = None
     """
     Usage statistics. Only present on the final chunk (or every chunk
-    when `stream_options.chunk_include_usage` is set); otherwise `null`.
+    when `stream_options.chunk_include_usage` is set). Other chunks may
+    omit usage or carry `null`.
     """
     service_tier: Optional[ResponseServiceTier] = None
     service_status: Optional[ChatCompletionServiceStatus] = None

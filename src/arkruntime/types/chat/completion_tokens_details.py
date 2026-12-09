@@ -12,7 +12,7 @@ from arkruntime._models import BaseModel
 
 
 class CompletionTokensDetails(BaseModel):
-    reasoning_tokens: int
+    reasoning_tokens: Optional[int] = None
     """
     Reasoning tokens emitted by the model.
     """

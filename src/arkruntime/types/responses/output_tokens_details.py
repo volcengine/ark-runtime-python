@@ -6,8 +6,10 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from arkruntime._models import BaseModel
 
 
 class OutputTokensDetails(BaseModel):
-    reasoning_tokens: int
+    reasoning_tokens: Optional[int] = None

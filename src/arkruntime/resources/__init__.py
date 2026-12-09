@@ -33,12 +33,15 @@ from .sessions import (
     Sessions,
 )
 from .skills import AsyncSkills, Skills
+from .systemone import AsyncSystemOne, SystemOne
 from .tokenization import AsyncTokenization, Tokenization
 from .vaults import AsyncCredentials, AsyncVaults, Credentials, Vaults
 
 __all__ = [
     "AudioGeneration",
     "AsyncAudioGeneration",
+    "SystemOne",
+    "AsyncSystemOne",
     "Checkpoints",
     "Chat",
     "AsyncCheckpoints",

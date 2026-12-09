@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from arkruntime._models import BaseModel
 
+from .input_tokens_details import InputTokensDetails
 from .token_count import TokenCount
 
 
@@ -19,6 +20,10 @@ class Usage(BaseModel):
     input_tokens: TokenCount
     """
     Total input tokens reported for this evaluation, including cached input tokens when measured. This is not a character count; shared context may contribute to multiple question evaluations.
+    """
+    input_tokens_details: InputTokensDetails
+    """
+    Input-token breakdown. Do not add cached_tokens to input_tokens. Uncached input tokens equal input_tokens minus cached_tokens; consult model pricing for their respective rates.
     """
     output_tokens: TokenCount
     """
