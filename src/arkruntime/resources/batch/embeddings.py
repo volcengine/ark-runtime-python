@@ -15,7 +15,7 @@ from ..._response import (
     async_to_raw_response_wrapper,
     to_raw_response_wrapper,
 )
-from ..._types import Body, Headers, Query
+from ..._types import NOT_GIVEN, Body, Headers, NotGiven, Query
 from ..._utils import async_maybe_transform, maybe_transform
 from ..._utils._utils import async_with_sts_token, with_sts_token
 
@@ -48,9 +48,9 @@ class Embeddings(SyncAPIResource):
         # AUTOGEN-START create-kwargs
         model: str,
         input: EmbeddingInputParam,
-        encoding_format: Optional[EncodingFormat] = None,
-        dimensions: Optional[int] = None,
-        user: Optional[str] = None,
+        encoding_format: Optional[EncodingFormat] | NotGiven = NOT_GIVEN,
+        dimensions: Optional[int] | NotGiven = NOT_GIVEN,
+        user: Optional[str] | NotGiven = NOT_GIVEN,
         # AUTOGEN-END create-kwargs
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -99,9 +99,9 @@ class AsyncEmbeddings(AsyncAPIResource):
         # AUTOGEN-START create-kwargs
         model: str,
         input: EmbeddingInputParam,
-        encoding_format: Optional[EncodingFormat] = None,
-        dimensions: Optional[int] = None,
-        user: Optional[str] = None,
+        encoding_format: Optional[EncodingFormat] | NotGiven = NOT_GIVEN,
+        dimensions: Optional[int] | NotGiven = NOT_GIVEN,
+        user: Optional[str] | NotGiven = NOT_GIVEN,
         # AUTOGEN-END create-kwargs
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,

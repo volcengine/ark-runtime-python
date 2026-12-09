@@ -18,7 +18,7 @@ from ..._response import (
     async_to_streamed_response_wrapper,
     to_streamed_response_wrapper,
 )
-from ..._types import Body, FileTypes, Headers, Query
+from ..._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
 from ..._utils import (
     async_maybe_transform,
     deepcopy_minimal,
@@ -62,12 +62,12 @@ class Files(SyncAPIResource):
         file: Optional[FileTypes] = None,
         # AUTOGEN-START create-kwargs
         purpose: Purpose,
-        model: Optional[str] = None,
-        description: Optional[DescriptionParam] = None,
-        preprocess_configs: Optional[PreprocessConfigsParam] = None,
-        expire_at: Optional[int] = None,
-        url: Optional[str] = None,
-        tos: Optional[TosStorageParam] = None,
+        model: Optional[str] | NotGiven = NOT_GIVEN,
+        description: Optional[DescriptionParam] | NotGiven = NOT_GIVEN,
+        preprocess_configs: Optional[PreprocessConfigsParam] | NotGiven = NOT_GIVEN,
+        expire_at: Optional[int] | NotGiven = NOT_GIVEN,
+        url: Optional[str] | NotGiven = NOT_GIVEN,
+        tos: Optional[TosStorageParam] | NotGiven = NOT_GIVEN,
         # AUTOGEN-END create-kwargs
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -87,7 +87,7 @@ class Files(SyncAPIResource):
             Mutually exclusive with `file`.
           tos: User-owned TOS bucket destination.
         """
-        if (file is None) == (url is None):
+        if (file is None) == (url is None or isinstance(url, NotGiven)):
             raise ValueError("Exactly one of `file` or `url` must be provided")
 
         body = deepcopy_minimal(
@@ -239,19 +239,19 @@ class AsyncFiles(AsyncAPIResource):
         file: Optional[FileTypes] = None,
         # AUTOGEN-START create-kwargs
         purpose: Purpose,
-        model: Optional[str] = None,
-        description: Optional[DescriptionParam] = None,
-        preprocess_configs: Optional[PreprocessConfigsParam] = None,
-        expire_at: Optional[int] = None,
-        url: Optional[str] = None,
-        tos: Optional[TosStorageParam] = None,
+        model: Optional[str] | NotGiven = NOT_GIVEN,
+        description: Optional[DescriptionParam] | NotGiven = NOT_GIVEN,
+        preprocess_configs: Optional[PreprocessConfigsParam] | NotGiven = NOT_GIVEN,
+        expire_at: Optional[int] | NotGiven = NOT_GIVEN,
+        url: Optional[str] | NotGiven = NOT_GIVEN,
+        tos: Optional[TosStorageParam] | NotGiven = NOT_GIVEN,
         # AUTOGEN-END create-kwargs
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None = None,
     ) -> FileObject:
-        if (file is None) == (url is None):
+        if (file is None) == (url is None or isinstance(url, NotGiven)):
             raise ValueError("Exactly one of `file` or `url` must be provided")
 
         body = deepcopy_minimal(
