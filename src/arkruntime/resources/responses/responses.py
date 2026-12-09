@@ -26,7 +26,7 @@ from ..._response import (
     to_streamed_response_wrapper,
 )
 from ..._streaming import AsyncStream, Stream
-from ..._types import Body, Headers, Query
+from ..._types import NOT_GIVEN, Body, Headers, NotGiven, Query
 from ..._utils import maybe_transform
 from ..._utils._utils import async_with_sts_token, with_sts_token
 
@@ -102,35 +102,35 @@ class Responses(SyncAPIResource):
         # AUTOGEN-START create-kwargs
         input: ResponsesInputParam,
         model: str,
-        max_output_tokens: Optional[int] = None,
-        previous_response_id: Optional[str] = None,
-        thinking: Optional[ThinkingParam] = None,
-        service_tier: Optional[ServiceTier] = None,
-        store: Optional[bool] = None,
-        stream: Optional[bool] = None,
-        temperature: Optional[float] = None,
-        tools: Optional[List[ToolParam]] = None,
-        top_p: Optional[float] = None,
-        instructions: Optional[str] = None,
-        include: Optional[List[ResponseIncludable]] = None,
-        caching: Optional[ResponseCachingParam] = None,
-        text: Optional[ResponseTextConfigParam] = None,
-        expire_at: Optional[int] = None,
-        tool_choice: Optional[ToolChoiceParam] = None,
-        parallel_tool_calls: Optional[bool] = None,
-        max_tool_calls: Optional[int] = None,
-        reasoning: Optional[ReasoningParam] = None,
-        context_management: Optional[ContextManagementParam] = None,
-        session: Optional[SessionParam] = None,
-        prompt_cache_key: Optional[str] = None,
-        safety_identifier: Optional[str] = None,
+        max_output_tokens: Optional[int] | NotGiven = NOT_GIVEN,
+        previous_response_id: Optional[str] | NotGiven = NOT_GIVEN,
+        thinking: Optional[ThinkingParam] | NotGiven = NOT_GIVEN,
+        service_tier: Optional[ServiceTier] | NotGiven = NOT_GIVEN,
+        store: Optional[bool] | NotGiven = NOT_GIVEN,
+        stream: Optional[bool] | NotGiven = NOT_GIVEN,
+        temperature: Optional[float] | NotGiven = NOT_GIVEN,
+        tools: Optional[List[ToolParam]] | NotGiven = NOT_GIVEN,
+        top_p: Optional[float] | NotGiven = NOT_GIVEN,
+        instructions: Optional[str] | NotGiven = NOT_GIVEN,
+        include: Optional[List[ResponseIncludable]] | NotGiven = NOT_GIVEN,
+        caching: Optional[ResponseCachingParam] | NotGiven = NOT_GIVEN,
+        text: Optional[ResponseTextConfigParam] | NotGiven = NOT_GIVEN,
+        expire_at: Optional[int] | NotGiven = NOT_GIVEN,
+        tool_choice: Optional[ToolChoiceParam] | NotGiven = NOT_GIVEN,
+        parallel_tool_calls: Optional[bool] | NotGiven = NOT_GIVEN,
+        max_tool_calls: Optional[int] | NotGiven = NOT_GIVEN,
+        reasoning: Optional[ReasoningParam] | NotGiven = NOT_GIVEN,
+        context_management: Optional[ContextManagementParam] | NotGiven = NOT_GIVEN,
+        session: Optional[SessionParam] | NotGiven = NOT_GIVEN,
+        prompt_cache_key: Optional[str] | NotGiven = NOT_GIVEN,
+        safety_identifier: Optional[str] | NotGiven = NOT_GIVEN,
         # AUTOGEN-END create-kwargs
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | None = None,
     ) -> Response | Stream[ResponseStreamEvent]:
-        extra_headers = _add_beta_headers(extra_headers, tools)
+        extra_headers = _add_beta_headers(extra_headers, tools if not isinstance(tools, NotGiven) else None)
         resp = self._post(
             "/responses",
             body={
@@ -248,35 +248,35 @@ class AsyncResponses(AsyncAPIResource):
         # AUTOGEN-START create-kwargs
         input: ResponsesInputParam,
         model: str,
-        max_output_tokens: Optional[int] = None,
-        previous_response_id: Optional[str] = None,
-        thinking: Optional[ThinkingParam] = None,
-        service_tier: Optional[ServiceTier] = None,
-        store: Optional[bool] = None,
-        stream: Optional[bool] = None,
-        temperature: Optional[float] = None,
-        tools: Optional[List[ToolParam]] = None,
-        top_p: Optional[float] = None,
-        instructions: Optional[str] = None,
-        include: Optional[List[ResponseIncludable]] = None,
-        caching: Optional[ResponseCachingParam] = None,
-        text: Optional[ResponseTextConfigParam] = None,
-        expire_at: Optional[int] = None,
-        tool_choice: Optional[ToolChoiceParam] = None,
-        parallel_tool_calls: Optional[bool] = None,
-        max_tool_calls: Optional[int] = None,
-        reasoning: Optional[ReasoningParam] = None,
-        context_management: Optional[ContextManagementParam] = None,
-        session: Optional[SessionParam] = None,
-        prompt_cache_key: Optional[str] = None,
-        safety_identifier: Optional[str] = None,
+        max_output_tokens: Optional[int] | NotGiven = NOT_GIVEN,
+        previous_response_id: Optional[str] | NotGiven = NOT_GIVEN,
+        thinking: Optional[ThinkingParam] | NotGiven = NOT_GIVEN,
+        service_tier: Optional[ServiceTier] | NotGiven = NOT_GIVEN,
+        store: Optional[bool] | NotGiven = NOT_GIVEN,
+        stream: Optional[bool] | NotGiven = NOT_GIVEN,
+        temperature: Optional[float] | NotGiven = NOT_GIVEN,
+        tools: Optional[List[ToolParam]] | NotGiven = NOT_GIVEN,
+        top_p: Optional[float] | NotGiven = NOT_GIVEN,
+        instructions: Optional[str] | NotGiven = NOT_GIVEN,
+        include: Optional[List[ResponseIncludable]] | NotGiven = NOT_GIVEN,
+        caching: Optional[ResponseCachingParam] | NotGiven = NOT_GIVEN,
+        text: Optional[ResponseTextConfigParam] | NotGiven = NOT_GIVEN,
+        expire_at: Optional[int] | NotGiven = NOT_GIVEN,
+        tool_choice: Optional[ToolChoiceParam] | NotGiven = NOT_GIVEN,
+        parallel_tool_calls: Optional[bool] | NotGiven = NOT_GIVEN,
+        max_tool_calls: Optional[int] | NotGiven = NOT_GIVEN,
+        reasoning: Optional[ReasoningParam] | NotGiven = NOT_GIVEN,
+        context_management: Optional[ContextManagementParam] | NotGiven = NOT_GIVEN,
+        session: Optional[SessionParam] | NotGiven = NOT_GIVEN,
+        prompt_cache_key: Optional[str] | NotGiven = NOT_GIVEN,
+        safety_identifier: Optional[str] | NotGiven = NOT_GIVEN,
         # AUTOGEN-END create-kwargs
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | None = None,
     ) -> Response | AsyncStream[ResponseStreamEvent]:
-        extra_headers = _add_beta_headers(extra_headers, tools)
+        extra_headers = _add_beta_headers(extra_headers, tools if not isinstance(tools, NotGiven) else None)
         await self._prepare_responses_input(input=input)
 
         resp = await self._post(

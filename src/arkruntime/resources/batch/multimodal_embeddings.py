@@ -15,7 +15,7 @@ from ..._response import (
     async_to_raw_response_wrapper,
     to_raw_response_wrapper,
 )
-from ..._types import Body, Headers, Query
+from ..._types import NOT_GIVEN, Body, Headers, NotGiven, Query
 from ..._utils import async_maybe_transform, maybe_transform
 from ..._utils._utils import async_with_sts_token, with_sts_token
 
@@ -50,11 +50,11 @@ class MultimodalEmbeddings(SyncAPIResource):
         # AUTOGEN-START create-kwargs
         model: str,
         input: List[EmbeddingInputParam],
-        encoding_format: Optional[EncodingFormat] = None,
-        dimensions: Optional[int] = None,
-        sparse_embedding: Optional[SparseEmbeddingConfigParam] = None,
-        multi_embedding: Optional[MultiEmbeddingConfigParam] = None,
-        instructions: Optional[str] = None,
+        encoding_format: Optional[EncodingFormat] | NotGiven = NOT_GIVEN,
+        dimensions: Optional[int] | NotGiven = NOT_GIVEN,
+        sparse_embedding: Optional[SparseEmbeddingConfigParam] | NotGiven = NOT_GIVEN,
+        multi_embedding: Optional[MultiEmbeddingConfigParam] | NotGiven = NOT_GIVEN,
+        instructions: Optional[str] | NotGiven = NOT_GIVEN,
         # AUTOGEN-END create-kwargs
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -105,11 +105,11 @@ class AsyncMultimodalEmbeddings(AsyncAPIResource):
         # AUTOGEN-START create-kwargs
         model: str,
         input: List[EmbeddingInputParam],
-        encoding_format: Optional[EncodingFormat] = None,
-        dimensions: Optional[int] = None,
-        sparse_embedding: Optional[SparseEmbeddingConfigParam] = None,
-        multi_embedding: Optional[MultiEmbeddingConfigParam] = None,
-        instructions: Optional[str] = None,
+        encoding_format: Optional[EncodingFormat] | NotGiven = NOT_GIVEN,
+        dimensions: Optional[int] | NotGiven = NOT_GIVEN,
+        sparse_embedding: Optional[SparseEmbeddingConfigParam] | NotGiven = NOT_GIVEN,
+        multi_embedding: Optional[MultiEmbeddingConfigParam] | NotGiven = NOT_GIVEN,
+        instructions: Optional[str] | NotGiven = NOT_GIVEN,
         # AUTOGEN-END create-kwargs
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
