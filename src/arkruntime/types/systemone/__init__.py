@@ -18,6 +18,7 @@ from .forbidden_response import ForbiddenResponse
 from .image_content import ImageContent
 from .image_detail import ImageDetail
 from .image_pixel_limit import ImagePixelLimit
+from .input_tokens_details import InputTokensDetails
 from .instructions import Instructions
 from .json_object import JSONObject
 from .media_file_id import MediaFileID
@@ -60,6 +61,7 @@ __all__ = [
     "ImageContent",
     "ImageDetail",
     "ImagePixelLimit",
+    "InputTokensDetails",
     "Instructions",
     "JSONObject",
     "MediaFileID",

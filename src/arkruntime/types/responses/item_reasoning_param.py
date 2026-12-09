@@ -20,10 +20,10 @@ class ItemReasoningParam(TypedDict, total=False):
 
     type: Required[Literal["reasoning"]]
 
-    status: Optional[ItemStatus]
-
     summary: Optional[List[ReasoningSummaryPartParam]]
 
     content: Optional[List[OutputContentItemParam]]
 
     encrypted_content: Optional[str]
+
+    status: Optional[ItemStatus]

@@ -29,11 +29,11 @@ class ResponseUsage(BaseModel):
     """
     The total number of tokens used.
     """
-    input_tokens_details: InputTokensDetails
+    input_tokens_details: Optional[InputTokensDetails] = None
     """
     A detailed breakdown of the input tokens.
     """
-    output_tokens_details: OutputTokensDetails
+    output_tokens_details: Optional[OutputTokensDetails] = None
     """
     A detailed breakdown of the output tokens.
     """

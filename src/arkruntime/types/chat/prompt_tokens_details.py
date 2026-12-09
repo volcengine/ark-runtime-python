@@ -12,7 +12,7 @@ from arkruntime._models import BaseModel
 
 
 class PromptTokensDetails(BaseModel):
-    cached_tokens: int
+    cached_tokens: Optional[int] = None
     """
     Cached prompt tokens.
     """

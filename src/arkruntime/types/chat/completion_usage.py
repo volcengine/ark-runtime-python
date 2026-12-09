@@ -6,6 +6,8 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from arkruntime._models import BaseModel
 
 from .completion_tokens_details import CompletionTokensDetails
@@ -25,11 +27,11 @@ class CompletionUsage(BaseModel):
     """
     Total tokens used (prompt + completion).
     """
-    prompt_tokens_details: PromptTokensDetails
+    prompt_tokens_details: Optional[PromptTokensDetails] = None
     """
     A detailed breakdown of the prompt tokens.
     """
-    completion_tokens_details: CompletionTokensDetails
+    completion_tokens_details: Optional[CompletionTokensDetails] = None
     """
     A detailed breakdown of the completion tokens.
     """

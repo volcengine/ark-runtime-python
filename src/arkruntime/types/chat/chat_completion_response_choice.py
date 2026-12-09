@@ -22,7 +22,7 @@ class ChatCompletionResponseChoice(BaseModel):
     The index of the choice in the list of choices.
     """
     message: ChatCompletionResponseMessage
-    finish_reason: FinishReason
+    finish_reason: Optional[FinishReason] = None
     """
     The reason the model stopped generating tokens.
     """

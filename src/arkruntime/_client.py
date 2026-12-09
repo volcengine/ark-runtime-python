@@ -45,6 +45,7 @@ class Ark(SyncAPIClient):
     audio_generation: resources.AudioGeneration
     beta: beta.Beta
     chat: resources.Chat
+    systemone: resources.SystemOne
     embeddings: resources.Embeddings
     tokenization: resources.Tokenization
     multimodal_embeddings: resources.MultimodalEmbeddings
@@ -121,6 +122,7 @@ class Ark(SyncAPIClient):
         self.beta = beta.Beta(self)
         self.audio_generation = resources.AudioGeneration(self)
         self.chat = resources.Chat(self)
+        self.systemone = resources.SystemOne(self)
         self.embeddings = resources.Embeddings(self)
         self.tokenization = resources.Tokenization(self)
         self.multimodal_embeddings = resources.MultimodalEmbeddings(self)
@@ -206,6 +208,7 @@ class AsyncArk(AsyncAPIClient):
     audio_generation: resources.AsyncAudioGeneration
     beta: beta.AsyncBeta
     chat: resources.AsyncChat
+    systemone: resources.AsyncSystemOne
     embeddings: resources.AsyncEmbeddings
     tokenization: resources.AsyncTokenization
     multimodal_embeddings: resources.AsyncMultimodalEmbeddings
@@ -282,6 +285,7 @@ class AsyncArk(AsyncAPIClient):
         self.beta = beta.AsyncBeta(self)
         self.audio_generation = resources.AsyncAudioGeneration(self)
         self.chat = resources.AsyncChat(self)
+        self.systemone = resources.AsyncSystemOne(self)
         self.embeddings = resources.AsyncEmbeddings(self)
         self.tokenization = resources.AsyncTokenization(self)
         self.multimodal_embeddings = resources.AsyncMultimodalEmbeddings(self)

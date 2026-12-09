@@ -19,9 +19,9 @@ class ChatCompletionResponseMessage(BaseModel):
     """
     The role of the author of this message.
     """
-    content: str
+    content: Optional[str] = None
     """
-    The contents of the message.
+    The contents of the message. May be omitted or null for tool calls.
     """
     reasoning_content: Optional[str] = None
     """

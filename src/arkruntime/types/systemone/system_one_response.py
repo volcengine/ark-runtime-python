@@ -20,6 +20,10 @@ class SystemOneResponse(BaseModel):
     Complete synchronous evaluation result. No partial-success answer envelope is returned.
     """
 
+    id: str
+    """
+    Request identifier, identical to the X-Request-Id response header. Save this value when reporting a problem.
+    """
     model: ModelID
     """
     Public identifier of the model that performed the evaluation, including its version. This can differ from the requested model alias or Endpoint ID; it is not an echo of an ep- identifier.
