@@ -14,3 +14,4 @@ class ResponseServiceTier(str, Enum):
     scale = "scale"
     fast = "fast"
     flex = "flex"
+    guaranteed_paygo = "guaranteed_paygo"

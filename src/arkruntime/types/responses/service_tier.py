@@ -12,3 +12,4 @@ from enum import Enum
 class ServiceTier(str, Enum):
     auto = "auto"
     default = "default"
+    guaranteed_paygo = "guaranteed_paygo"

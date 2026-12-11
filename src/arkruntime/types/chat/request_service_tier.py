@@ -14,3 +14,4 @@ class RequestServiceTier(str, Enum):
     default = "default"
     fast = "fast"
     flex = "flex"
+    guaranteed_paygo = "guaranteed_paygo"
