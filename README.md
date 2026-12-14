@@ -376,6 +376,26 @@ When updating an Agent, omit `multiagent` to leave the topology unchanged, pass
 `multiagent=None` to remove it, or pass `agents=[]` to clear a coordinator's
 agent roster.
 
+## Managed Agents session event reconnection
+
+Session event streams automatically reconnect after a server drain, unexpected EOF or transport failure. The initial open still reports errors directly. After a disconnect the SDK tries up to three times with randomized exponential backoff. A data frame or heartbeat resets the retry count. A `session.deleted` event or `[DONE]` ends the stream.
+
+The optional callback runs after each successful reopen, before the next event. It receives the last nonempty event ID, or an empty string if none was observed. The SDK does not replay missed events. Use the callback to reconcile history and deduplicate events when your application needs it.
+
+Pass `auto_reconnect=False` to keep a single connection. Async clients also accept an async callback and await it before delivering events.
+
+```python
+from contextlib import closing
+
+with closing(client.sessions.events.stream(
+    session_id,
+    auto_reconnect=True,
+    on_reconnect=lambda last_id: print("Reconnected after", last_id),
+)) as events:
+    for event in events:
+        print(event.type)
+```
+
 ## Self-hosted MCP tools
 
 The self-hosted worker core exposes a protocol-independent `MCPClient`

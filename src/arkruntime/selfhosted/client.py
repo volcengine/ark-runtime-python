@@ -164,7 +164,7 @@ class ClientAPI:
     def stream_events(self, session_id: str, *, timeout: Optional[float] = 30.0) -> Iterator[Event]:
         if not session_id:
             raise ValueError("session_id is required")
-        for frame in self.client.sessions.events.stream(session_id, timeout=timeout):
+        for frame in self.client.sessions.events.stream(session_id, timeout=timeout, auto_reconnect=False):
             yield _event_from_model(getattr(frame, "data", None))
 
     def send_event(self, session_id: str, event: Event) -> None:
