@@ -1,12 +1,20 @@
 from __future__ import annotations
 
+import asyncio
+import inspect
 import json
-from typing import Any, AsyncIterator, Dict, Iterator, List, Union
+import random
+import time
+from contextlib import AsyncExitStack, ExitStack
+from typing import Any, AsyncIterator, Awaitable, Callable, Dict, Iterator, List, Optional, Union, cast
 
+import anyio
 import httpx
+import sniffio
 
 from ..._base_client import make_request_options
 from ..._constants import CLIENT_REQUEST_HEADER
+from ..._exceptions import ArkAPIStatusError
 from ..._managed_agents_serialize import dump_body
 from ..._resource import AsyncAPIResource, SyncAPIResource
 from ..._types import NOT_GIVEN, NotGiven
@@ -38,9 +46,14 @@ def _raise_for_stream_status(resource: Any, resp: httpx.Response) -> None:
     # Reading the body is safe here — httpx has already headers-only'd this
     # response, and the SSE stream we intended never began, so nothing else
     # will consume it.
-    if not resp.is_closed:
-        resp.read()
     request_id = resp.headers.get(CLIENT_REQUEST_HEADER, "")
+    if not resp.is_closed:
+        try:
+            resp.read()
+        except httpx.HTTPError as exc:
+            raise resource._client._make_status_error(
+                f"Error code: {resp.status_code}", body=None, response=resp, request_id=request_id
+            ) from exc
     raise resource._client._make_status_error_from_response(resp, request_id=request_id) from None
 
 
@@ -50,9 +63,14 @@ async def _araise_for_stream_status(resource: Any, resp: httpx.Response) -> None
     """
     if resp.status_code < 400:
         return
-    if not resp.is_closed:
-        await resp.aread()
     request_id = resp.headers.get(CLIENT_REQUEST_HEADER, "")
+    if not resp.is_closed:
+        try:
+            await resp.aread()
+        except httpx.HTTPError as exc:
+            raise resource._client._make_status_error(
+                f"Error code: {resp.status_code}", body=None, response=resp, request_id=request_id
+            ) from exc
     raise resource._client._make_status_error_from_response(resp, request_id=request_id) from None
 
 
@@ -90,6 +108,92 @@ def _decode_stream_frame(event_name: str, data: str) -> SessionStreamEvent:
     if not typ and getattr(typed, "type", ""):
         typ = typed.type
     return SessionStreamEvent(type=typ, data=typed)
+
+
+class _SessionFrames:
+    def __init__(self) -> None:
+        self.name = ""
+        self.data: List[str] = []
+        self.done = False
+
+    def feed(self, line: str) -> Optional[SessionStreamEvent]:
+        if line:
+            name, _, value = line.partition(":")
+            if name == "event":
+                self.name = value.lstrip(" ")
+            elif name == "data":
+                self.data.append(value[1:] if value.startswith(" ") else value)
+            return None
+        name, self.name = self.name, ""
+        data, self.data = self.data, []
+        if not data:
+            return None
+        payload = "\n".join(data)
+        if payload.strip() == "[DONE]":
+            self.done = True
+            return None
+        event = _decode_stream_frame(name, payload)
+        self.done = event.type == "session.deleted"
+        return event
+
+
+_MAX_RECONNECTS = 3
+
+
+class _SessionByteStream(httpx.AsyncByteStream):
+    """Protect cleanup even when HTTPX closes the stream inside aiter_lines at EOF."""
+
+    def __init__(self, stream: httpx.AsyncByteStream) -> None:
+        self.stream = stream
+
+    def __aiter__(self) -> AsyncIterator[bytes]:
+        return self.stream.__aiter__()
+
+    async def aclose(self) -> None:
+        with anyio.CancelScope(shield=True):
+            if sniffio.current_async_library() != "asyncio":
+                await self.stream.aclose()
+                return
+            # Native Task.cancel() bypasses AnyIO's scope. Keep the pool release
+            # alive and wait for it before propagating cancellation to the caller.
+            cleanup = asyncio.create_task(self.stream.aclose())
+            cancelled = None
+            while not cleanup.done():
+                try:
+                    await asyncio.shield(cleanup)
+                except asyncio.CancelledError as exc:
+                    # Timeouts and application shutdown can cancel the same task.
+                    cancelled = exc
+            cleanup.result()
+            if cancelled is not None:
+                raise cancelled
+
+
+def _check_sse(resp: httpx.Response) -> None:
+    media_type = resp.headers.get("content-type", "").partition(";")[0].strip().lower()
+    if resp.status_code != 200 or media_type != "text/event-stream":
+        raise httpx.RemoteProtocolError(
+            f"Expected 200 text/event-stream, got {resp.status_code} {media_type}", request=resp.request
+        )
+
+
+def _retry_after(resource: Any, attempt: int, exc: Union[httpx.TransportError, ArkAPIStatusError]) -> Optional[float]:
+    if not attempt or attempt >= _MAX_RECONNECTS:
+        raise exc
+    if isinstance(exc, ArkAPIStatusError):
+        if exc.status_code < 500 and exc.status_code not in (408, 429):
+            raise exc
+        # Match the normal SDK retry window.
+        delay = resource._client._parse_retry_after_header(exc.response.headers)
+        if delay is not None and 0 < delay <= 60:
+            return delay
+    return None
+
+
+def _backoff(attempt: int) -> float:
+    if attempt >= _MAX_RECONNECTS:
+        raise ConnectionError(f"session stream disconnected after {_MAX_RECONNECTS} reconnect attempts")
+    return random.uniform(0.1, 0.2) * (2**attempt)
 
 
 def _list_events_query(
@@ -198,6 +302,8 @@ class SessionEvents(SyncAPIResource):
         session_id: str,
         *,
         event_deltas: Union[List[str], None] = None,
+        auto_reconnect: bool = True,
+        on_reconnect: Optional[Callable[[str], None]] = None,
         timeout: Union[float, None] = None,
     ) -> Iterator[SessionStreamEvent]:
         """Open the session's SSE event stream. Yields
@@ -214,42 +320,61 @@ class SessionEvents(SyncAPIResource):
         :class:`~arkruntime.types.session.ManagedAgentsStartEvent`
         /
         :class:`~arkruntime.types.session.ManagedAgentsDeltaEvent`.
+
+        Reconnect by default after drain, EOF or transport failure. On success
+        on_reconnect(last_event_id) runs before new events (empty ID if none).
+        The SDK does not replay missed events. Set ``auto_reconnect=False``
+        if your application handles reconnection or expects iteration to
+        stop at EOF. A ``[DONE]`` frame or ``session.deleted`` event always
+        ends the stream, even when reconnection is enabled.
         """
         if not session_id:
             raise ValueError("session_id is required")
         client = self._client._client  # httpx.Client
         base = str(self._client._base_url).rstrip("/")
         url = f"{base}/sessions/{session_id}/events/stream"
-        headers = {
-            **self._client.default_headers(),
-            "Accept": "text/event-stream",
-        }
-        stream_kwargs: Dict[str, Any] = {"headers": headers, "timeout": timeout}
+        stream_kwargs: Dict[str, Any] = {"timeout": timeout}
         if event_deltas:
             stream_kwargs["params"] = [("event_deltas", name) for name in event_deltas]
-        with client.stream("GET", url, **stream_kwargs) as resp:
-            _raise_for_stream_status(self, resp)
-            event_name = ""
-            data_buf: List[str] = []
-            for raw_line in resp.iter_lines():
-                if raw_line is None:
+        attempt = 0
+        last_id = ""
+        retry_after = None
+        while True:
+            if attempt:
+                time.sleep(retry_after or _backoff(attempt - 1))
+                retry_after = None
+            headers = {**self._client.default_headers(), "Accept": "text/event-stream"}
+            with ExitStack() as stack:
+                try:
+                    resp = stack.enter_context(client.stream("GET", url, headers=headers, **stream_kwargs))
+                    _raise_for_stream_status(self, resp)
+                    _check_sse(resp)
+                except (httpx.TransportError, ArkAPIStatusError) as exc:
+                    retry_after = _retry_after(self, attempt, exc)
+                    attempt += 1
                     continue
-                line = raw_line if isinstance(raw_line, str) else raw_line.decode("utf-8")
-                if line == "":
-                    if data_buf:
-                        yield _decode_stream_frame(event_name, "\n".join(data_buf))
-                    event_name = ""
-                    data_buf = []
-                    continue
-                if line.startswith(":"):
-                    continue
-                name, _, value = line.partition(":")
-                if value.startswith(" "):
-                    value = value[1:]
-                if name == "event":
-                    event_name = value
-                elif name == "data":
-                    data_buf.append(value)
+                if attempt and on_reconnect is not None:
+                    on_reconnect(last_id)
+                frames = _SessionFrames()
+                try:
+                    for line in resp.iter_lines():
+                        if line == ": heartbeat":
+                            attempt = 0
+                        if auto_reconnect and line.strip() == ": server draining, reconnect":
+                            break
+                        event = frames.feed(line)
+                        if event is not None:
+                            attempt = 0
+                            last_id = getattr(event.data, "id", "") or last_id
+                            yield event
+                        if frames.done:
+                            return
+                except httpx.TransportError:
+                    if not auto_reconnect or attempt >= _MAX_RECONNECTS:
+                        raise
+            if not auto_reconnect:
+                return
+            attempt += 1
 
 
 class AsyncSessionEvents(AsyncAPIResource):
@@ -318,40 +443,70 @@ class AsyncSessionEvents(AsyncAPIResource):
         session_id: str,
         *,
         event_deltas: Union[List[str], None] = None,
+        auto_reconnect: bool = True,
+        on_reconnect: Optional[Callable[[str], Union[None, Awaitable[None]]]] = None,
         timeout: Union[float, None] = None,
     ) -> AsyncIterator[SessionStreamEvent]:
         """Async variant of :meth:`SessionEvents.stream`. Yields
-        :class:`SessionStreamEvent` for each SSE frame."""
+        :class:`SessionStreamEvent` for each SSE frame.
+
+        Reconnect by default after drain, EOF or transport failure.
+        After each successful reconnect, the SDK calls ``on_reconnect``
+        with the last event ID (an empty string if none was seen). If the
+        callback returns an awaitable, the SDK awaits it before yielding
+        events from the new connection.
+        The SDK does not replay missed events. Set ``auto_reconnect=False``
+        if your application handles reconnection or expects iteration to
+        stop at EOF. A ``[DONE]`` frame or ``session.deleted`` event always
+        ends the stream, even when reconnection is enabled.
+        """
         if not session_id:
             raise ValueError("session_id is required")
         client = self._client._client  # httpx.AsyncClient
         base = str(self._client._base_url).rstrip("/")
         url = f"{base}/sessions/{session_id}/events/stream"
-        headers = {
-            **self._client.default_headers(),
-            "Accept": "text/event-stream",
-        }
-        stream_kwargs: Dict[str, Any] = {"headers": headers, "timeout": timeout}
+        stream_kwargs: Dict[str, Any] = {"timeout": timeout}
         if event_deltas:
             stream_kwargs["params"] = [("event_deltas", name) for name in event_deltas]
-        async with client.stream("GET", url, **stream_kwargs) as resp:
-            await _araise_for_stream_status(self, resp)
-            event_name = ""
-            data_buf: List[str] = []
-            async for raw_line in resp.aiter_lines():
-                line = raw_line
-                if line == "":
-                    if data_buf:
-                        yield _decode_stream_frame(event_name, "\n".join(data_buf))
-                    event_name = ""
-                    data_buf = []
+        attempt = 0
+        last_id = ""
+        retry_after = None
+        while True:
+            if attempt:
+                await anyio.sleep(retry_after or _backoff(attempt - 1))
+                retry_after = None
+            headers = {**self._client.default_headers(), "Accept": "text/event-stream"}
+            async with AsyncExitStack() as stack:
+                try:
+                    resp = await stack.enter_async_context(client.stream("GET", url, headers=headers, **stream_kwargs))
+                    resp.stream = _SessionByteStream(cast(httpx.AsyncByteStream, resp.stream))
+                    await _araise_for_stream_status(self, resp)
+                    _check_sse(resp)
+                except (httpx.TransportError, ArkAPIStatusError) as exc:
+                    retry_after = _retry_after(self, attempt, exc)
+                    attempt += 1
                     continue
-                if line.startswith(":"):
-                    continue
-                name, _, value = line.partition(":")
-                if value.startswith(" "):
-                    value = value[1:]
-                if name == "event":
-                    event_name = value
-                elif name == "data":
-                    data_buf.append(value)
+                if attempt and on_reconnect is not None:
+                    result = on_reconnect(last_id)
+                    if inspect.isawaitable(result):
+                        await result
+                frames = _SessionFrames()
+                try:
+                    async for line in resp.aiter_lines():
+                        if line == ": heartbeat":
+                            attempt = 0
+                        if auto_reconnect and line.strip() == ": server draining, reconnect":
+                            break
+                        event = frames.feed(line)
+                        if event is not None:
+                            attempt = 0
+                            last_id = getattr(event.data, "id", "") or last_id
+                            yield event
+                        if frames.done:
+                            return
+                except httpx.TransportError:
+                    if not auto_reconnect or attempt >= _MAX_RECONNECTS:
+                        raise
+            if not auto_reconnect:
+                return
+            attempt += 1

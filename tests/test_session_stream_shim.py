@@ -39,7 +39,7 @@ def test_session_stream_propagates_sdk_default_headers() -> None:
 
     def handle(request: httpx.Request) -> httpx.Response:
         requests.append(request)
-        return httpx.Response(200, headers={"content-type": "text/event-stream"}, text="")
+        return httpx.Response(200, headers={"content-type": "text/event-stream"}, text="data: [DONE]\n\n")
 
     with Ark(
         api_key="placeholder",
@@ -58,7 +58,7 @@ async def test_async_session_stream_propagates_sdk_default_headers() -> None:
 
     def handle(request: httpx.Request) -> httpx.Response:
         requests.append(request)
-        return httpx.Response(200, headers={"content-type": "text/event-stream"}, text="")
+        return httpx.Response(200, headers={"content-type": "text/event-stream"}, text="data: [DONE]\n\n")
 
     async with AsyncArk(
         api_key="placeholder",
@@ -99,7 +99,7 @@ def test_session_stream_forwards_event_deltas_query() -> None:
 
     def handle(request: httpx.Request) -> httpx.Response:
         requests.append(request)
-        return httpx.Response(200, headers={"content-type": "text/event-stream"}, text="")
+        return httpx.Response(200, headers={"content-type": "text/event-stream"}, text="data: [DONE]\n\n")
 
     with Ark(
         api_key="placeholder",
@@ -118,7 +118,7 @@ async def test_async_session_stream_forwards_event_deltas_query() -> None:
 
     def handle(request: httpx.Request) -> httpx.Response:
         requests.append(request)
-        return httpx.Response(200, headers={"content-type": "text/event-stream"}, text="")
+        return httpx.Response(200, headers={"content-type": "text/event-stream"}, text="data: [DONE]\n\n")
 
     async with AsyncArk(
         api_key="placeholder",

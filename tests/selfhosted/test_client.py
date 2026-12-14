@@ -36,7 +36,8 @@ def test_selfhosted_event_stream_has_default_read_inactivity_timeout() -> None:
     seen = []
 
     class Events:
-        def stream(self, session_id, *, timeout):
+        def stream(self, session_id, *, timeout, auto_reconnect):
+            assert not auto_reconnect
             seen.append((session_id, timeout))
             return iter(())
 
