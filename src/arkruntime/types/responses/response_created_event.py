@@ -6,11 +6,12 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, Optional
 
 from arkruntime._models import BaseModel
 
 from .response import Response
+from .service_tier import ServiceTier
 
 
 class ResponseCreatedEvent(BaseModel):
@@ -25,4 +26,8 @@ class ResponseCreatedEvent(BaseModel):
     sequence_number: int
     """
     The sequence number of this event.
+    """
+    service_tier: Optional[ServiceTier] = None
+    """
+    The service tier used to process the request.
     """
