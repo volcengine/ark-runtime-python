@@ -6,14 +6,30 @@
 
 from __future__ import annotations
 
+from .additional_context_entry import AdditionalContextEntry
+from .after_result import AfterResult
 from .agent_compact_threshold import AgentCompactThreshold
 from .agent_context_management_instructions import AgentContextManagementInstructions
 from .agent_context_management_policies import AgentContextManagementPolicies
 from .agent_context_management_policy import AgentContextManagementPolicy
+from .agent_custom_tool_use_event import AgentCustomToolUseEvent
 from .agent_identifier import AgentIdentifier
+from .agent_mcp_tool_result_event import AgentMCPToolResultEvent
+from .agent_mcp_tool_use_event import AgentMCPToolUseEvent
+from .agent_message_event import AgentMessageEvent
 from .agent_ref import AgentRef
+from .agent_thinking_event import AgentThinkingEvent
+from .agent_thread_context_compacted_event import AgentThreadContextCompactedEvent
+from .agent_thread_message_received_event import AgentThreadMessageReceivedEvent
+from .agent_thread_message_sent_event import AgentThreadMessageSentEvent
+from .agent_tool_async_result_event import AgentToolAsyncResultEvent
+from .agent_tool_result_event import AgentToolResultEvent
+from .agent_tool_use_event import AgentToolUseEvent
 from .agent_with_upgrades import AgentWithUpgrades
 from .archive_session_request import ArchiveSessionRequest
+from .audio_generate_usage import AudioGenerateUsage
+from .audio_source import AudioSource
+from .base64_audio_source import Base64AudioSource
 from .base64_document_source import Base64DocumentSource
 from .base64_image_source import Base64ImageSource
 from .base64_video_source import Base64VideoSource
@@ -28,6 +44,7 @@ from .create_session_checkpoint_response import CreateSessionCheckpointResponse
 from .create_session_request import CreateSessionRequest
 from .create_session_resource_request import CreateSessionResourceRequest
 from .create_session_upgrade_request import CreateSessionUpgradeRequest
+from .credit_usage import CreditUsage
 from .delete_session_checkpoint_response import DeleteSessionCheckpointResponse
 from .delete_session_response import DeleteSessionResponse
 from .document_source import DocumentSource
@@ -37,6 +54,12 @@ from .environment_packages_config import EnvironmentPackagesConfig
 from .environment_tos_config import EnvironmentTosConfig
 from .environment_with_overrides import EnvironmentWithOverrides
 from .environment_with_upgrades import EnvironmentWithUpgrades
+from .event_error import EventError
+from .event_retry_status import EventRetryStatus
+from .event_server_tool_use import EventServerToolUse
+from .event_session_usage import EventSessionUsage
+from .event_video_generate_usage import EventVideoGenerateUsage
+from .file_audio_source import FileAudioSource
 from .file_document_source import FileDocumentSource
 from .file_image_source import FileImageSource
 from .file_video_source import FileVideoSource
@@ -44,17 +67,28 @@ from .fork_agent_overrides import ForkAgentOverrides
 from .fork_session_request import ForkSessionRequest
 from .forked_from import ForkedFrom
 from .get_session_checkpoint_response import GetSessionCheckpointResponse
+from .hook_error import HookError
+from .hook_plugin_listener import HookPluginListener
+from .hook_plugin_result import HookPluginResult
+from .hook_tool_use import HookToolUse
+from .image_generate_usage import ImageGenerateUsage
+from .image_output_usage import ImageOutputUsage
 from .image_source import ImageSource
+from .image_usage import ImageUsage
 from .initial_define_outcome import InitialDefineOutcome
 from .initial_user_message import InitialUserMessage
+from .kind import Kind
+from .known_session_event import KnownSessionEvent
 from .list_session_checkpoints_response import ListSessionCheckpointsResponse
 from .list_session_events_response_wire import ListSessionEventsResponseWire
 from .list_session_resources_response import ListSessionResourcesResponse
 from .list_session_threads_response import ListSessionThreadsResponse
 from .list_sessions_order import ListSessionsOrder
 from .list_sessions_response import ListSessionsResponse
+from .llm_ask_usage import LLMAskUsage
 from .managed_agents_agent_message_preview import ManagedAgentsAgentMessagePreview
 from .managed_agents_agent_thinking_preview import ManagedAgentsAgentThinkingPreview
+from .managed_agents_audio_block import ManagedAgentsAudioBlock
 from .managed_agents_delta_content import ManagedAgentsDeltaContent
 from .managed_agents_delta_event import ManagedAgentsDeltaEvent
 from .managed_agents_delta_text_block import ManagedAgentsDeltaTextBlock
@@ -106,8 +140,11 @@ from .managed_agents_video_block import ManagedAgentsVideoBlock
 from .memory_store_instructions import MemoryStoreInstructions
 from .model_overrides import ModelOverrides
 from .model_upgrades import ModelUpgrades
+from .model_usage import ModelUsage
 from .override_token_limits import OverrideTokenLimits
 from .plain_text_document_source import PlainTextDocumentSource
+from .point import Point
+from .runtime_usage import RuntimeUsage
 from .sandbox_binding import SandboxBinding
 from .search_result_citations import SearchResultCitations
 from .search_result_content import SearchResultContent
@@ -116,34 +153,96 @@ from .send_session_events_response import SendSessionEventsResponse
 from .server_tool_use import ServerToolUse
 from .session import Session
 from .session_checkpoint import SessionCheckpoint
+from .session_deleted_event import SessionDeletedEvent
+from .session_delta_frame import SessionDeltaFrame
+from .session_error_event import SessionErrorEvent
 from .session_initial_event import SessionInitialEvent
 from .session_initial_events import SessionInitialEvents
+from .session_input_assigned_event import SessionInputAssignedEvent
 from .session_resource import SessionResource
 from .session_resource_access import SessionResourceAccess
 from .session_resource_type import SessionResourceType
+from .session_start_frame import SessionStartFrame
 from .session_stats import SessionStats
 from .session_status import SessionStatus
+from .session_status_idle_event import SessionStatusIdleEvent
+from .session_status_rescheduled_event import SessionStatusRescheduledEvent
+from .session_status_running_event import SessionStatusRunningEvent
+from .session_status_terminated_event import SessionStatusTerminatedEvent
 from .session_thread import SessionThread
+from .session_thread_created_event import SessionThreadCreatedEvent
 from .session_thread_status import SessionThreadStatus
+from .session_thread_status_idle_event import SessionThreadStatusIdleEvent
+from .session_thread_status_rescheduled_event import SessionThreadStatusRescheduledEvent
+from .session_thread_status_running_event import SessionThreadStatusRunningEvent
+from .session_thread_status_terminated_event import SessionThreadStatusTerminatedEvent
+from .session_turn_usage_event import SessionTurnUsageEvent
+from .session_updated_event import SessionUpdatedEvent
 from .session_usage import SessionUsage
+from .session_usage_event import SessionUsageEvent
+from .span_hook_decision import SpanHookDecision
+from .span_hook_event import SpanHookEvent
+from .span_hook_payload import SpanHookPayload
+from .span_hook_result_event import SpanHookResultEvent
+from .span_hook_result_params import SpanHookResultParams
+from .span_hook_result_payload import SpanHookResultPayload
+from .span_model_request_end_event import SpanModelRequestEndEvent
+from .span_model_request_start_event import SpanModelRequestStartEvent
+from .span_model_usage import SpanModelUsage
+from .span_outcome_evaluation_end_event import SpanOutcomeEvaluationEndEvent
+from .span_outcome_evaluation_ongoing_event import SpanOutcomeEvaluationOngoingEvent
+from .span_outcome_evaluation_start_event import SpanOutcomeEvaluationStartEvent
+from .status import Status
+from .system_message_event import SystemMessageEvent
 from .tag import Tag
 from .tool_confirmation_result import ToolConfirmationResult
+from .tool_error_detail import ToolErrorDetail
+from .tool_model_info import ToolModelInfo
+from .tool_output_artifact import ToolOutputArtifact
+from .tool_result_detail import ToolResultDetail
+from .tool_usage import ToolUsage
+from .tool_use_detail import ToolUseDetail
+from .type import Type
 from .update_session_request import UpdateSessionRequest
+from .url_audio_source import UrlAudioSource
 from .url_document_source import UrlDocumentSource
 from .url_image_source import UrlImageSource
 from .url_video_source import UrlVideoSource
+from .user_custom_tool_result_event import UserCustomToolResultEvent
+from .user_define_outcome_event import UserDefineOutcomeEvent
+from .user_interrupt_event import UserInterruptEvent
+from .user_message_event import UserMessageEvent
+from .user_tool_confirmation_event import UserToolConfirmationEvent
+from .user_tool_result_event import UserToolResultEvent
 from .video_generate_usage import VideoGenerateUsage
 from .video_source import VideoSource
+from .video_usage import VideoUsage
 
 __all__ = [
+    "AdditionalContextEntry",
+    "AfterResult",
     "AgentCompactThreshold",
     "AgentContextManagementInstructions",
     "AgentContextManagementPolicies",
     "AgentContextManagementPolicy",
+    "AgentCustomToolUseEvent",
     "AgentIdentifier",
+    "AgentMCPToolResultEvent",
+    "AgentMCPToolUseEvent",
+    "AgentMessageEvent",
     "AgentRef",
+    "AgentThinkingEvent",
+    "AgentThreadContextCompactedEvent",
+    "AgentThreadMessageReceivedEvent",
+    "AgentThreadMessageSentEvent",
+    "AgentToolAsyncResultEvent",
+    "AgentToolResultEvent",
+    "AgentToolUseEvent",
     "AgentWithUpgrades",
     "ArchiveSessionRequest",
+    "AudioGenerateUsage",
+    "AudioSource",
+    "Base64AudioSource",
     "Base64DocumentSource",
     "Base64ImageSource",
     "Base64VideoSource",
@@ -158,6 +257,7 @@ __all__ = [
     "CreateSessionRequest",
     "CreateSessionResourceRequest",
     "CreateSessionUpgradeRequest",
+    "CreditUsage",
     "DeleteSessionCheckpointResponse",
     "DeleteSessionResponse",
     "DocumentSource",
@@ -167,6 +267,12 @@ __all__ = [
     "EnvironmentTosConfig",
     "EnvironmentWithOverrides",
     "EnvironmentWithUpgrades",
+    "EventError",
+    "EventRetryStatus",
+    "EventServerToolUse",
+    "EventSessionUsage",
+    "EventVideoGenerateUsage",
+    "FileAudioSource",
     "FileDocumentSource",
     "FileImageSource",
     "FileVideoSource",
@@ -174,9 +280,19 @@ __all__ = [
     "ForkSessionRequest",
     "ForkedFrom",
     "GetSessionCheckpointResponse",
+    "HookError",
+    "HookPluginListener",
+    "HookPluginResult",
+    "HookToolUse",
+    "ImageGenerateUsage",
+    "ImageOutputUsage",
     "ImageSource",
+    "ImageUsage",
     "InitialDefineOutcome",
     "InitialUserMessage",
+    "Kind",
+    "KnownSessionEvent",
+    "LLMAskUsage",
     "ListSessionCheckpointsResponse",
     "ListSessionEventsResponseWire",
     "ListSessionResourcesResponse",
@@ -185,6 +301,7 @@ __all__ = [
     "ListSessionsResponse",
     "ManagedAgentsAgentMessagePreview",
     "ManagedAgentsAgentThinkingPreview",
+    "ManagedAgentsAudioBlock",
     "ManagedAgentsDeltaContent",
     "ManagedAgentsDeltaEvent",
     "ManagedAgentsDeltaTextBlock",
@@ -218,8 +335,11 @@ __all__ = [
     "MemoryStoreInstructions",
     "ModelOverrides",
     "ModelUpgrades",
+    "ModelUsage",
     "OverrideTokenLimits",
     "PlainTextDocumentSource",
+    "Point",
+    "RuntimeUsage",
     "SandboxBinding",
     "SearchResultCitations",
     "SearchResultContent",
@@ -228,24 +348,70 @@ __all__ = [
     "ServerToolUse",
     "Session",
     "SessionCheckpoint",
+    "SessionDeletedEvent",
+    "SessionDeltaFrame",
+    "SessionErrorEvent",
     "SessionInitialEvent",
     "SessionInitialEvents",
+    "SessionInputAssignedEvent",
     "SessionResource",
     "SessionResourceAccess",
     "SessionResourceType",
+    "SessionStartFrame",
     "SessionStats",
     "SessionStatus",
+    "SessionStatusIdleEvent",
+    "SessionStatusRescheduledEvent",
+    "SessionStatusRunningEvent",
+    "SessionStatusTerminatedEvent",
     "SessionThread",
+    "SessionThreadCreatedEvent",
     "SessionThreadStatus",
+    "SessionThreadStatusIdleEvent",
+    "SessionThreadStatusRescheduledEvent",
+    "SessionThreadStatusRunningEvent",
+    "SessionThreadStatusTerminatedEvent",
+    "SessionTurnUsageEvent",
+    "SessionUpdatedEvent",
     "SessionUsage",
+    "SessionUsageEvent",
+    "SpanHookDecision",
+    "SpanHookEvent",
+    "SpanHookPayload",
+    "SpanHookResultEvent",
+    "SpanHookResultParams",
+    "SpanHookResultPayload",
+    "SpanModelRequestEndEvent",
+    "SpanModelRequestStartEvent",
+    "SpanModelUsage",
+    "SpanOutcomeEvaluationEndEvent",
+    "SpanOutcomeEvaluationOngoingEvent",
+    "SpanOutcomeEvaluationStartEvent",
+    "Status",
+    "SystemMessageEvent",
     "Tag",
     "ToolConfirmationResult",
+    "ToolErrorDetail",
+    "ToolModelInfo",
+    "ToolOutputArtifact",
+    "ToolResultDetail",
+    "ToolUsage",
+    "ToolUseDetail",
+    "Type",
     "UpdateSessionRequest",
+    "UrlAudioSource",
     "UrlDocumentSource",
     "UrlImageSource",
     "UrlVideoSource",
+    "UserCustomToolResultEvent",
+    "UserDefineOutcomeEvent",
+    "UserInterruptEvent",
+    "UserMessageEvent",
+    "UserToolConfirmationEvent",
+    "UserToolResultEvent",
     "VideoGenerateUsage",
     "VideoSource",
+    "VideoUsage",
 ]
 
 # Hand-written extras (preserved across regen via Makefile rsync --exclude=*_shim.py).

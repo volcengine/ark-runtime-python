@@ -21,6 +21,7 @@ class ManagedAgentsUserToolResultEventParams(BaseModel):
     `tool_use_id` 关联此前 agent.tool_use；`is_error=true` 表示工具失败。
     """
 
+    type: Literal["user.tool_result"]
     tool_use_id: str
     """
     关联的 tool_use_id。
@@ -49,4 +50,3 @@ class ManagedAgentsUserToolResultEventParams(BaseModel):
     `agent.tool_use` 的 wire 上可能不带 `session_thread_id`，也可能由服务端
     为投影补全。宿主不得依赖该字段，正确路由始终不依赖本字段。
     """
-    type: Literal["user.tool_result"]

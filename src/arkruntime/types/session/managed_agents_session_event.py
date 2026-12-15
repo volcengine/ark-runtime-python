@@ -22,6 +22,9 @@ class ManagedAgentsSessionEvent(BaseModel):
     `processed_at`。
     """
 
+    created_at: Optional[str] = None
+    session_thread_id: Optional[str] = None
+    turn_id: Optional[str] = None
     type: str
     """
     事件类型判别式，例如 `agent.message` / `event_start` / `event_delta` / `session.status_idle`。

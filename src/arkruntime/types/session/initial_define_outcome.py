@@ -18,6 +18,7 @@ class InitialDefineOutcome(BaseModel):
     初始目标事件必须单独提交。
     """
 
+    type: Literal["user.define_outcome"]
     description: str
     """
     目标描述。
@@ -40,4 +41,3 @@ class InitialDefineOutcome(BaseModel):
     目标 session id。
     """
     id: Optional[str] = None
-    type: Literal["user.define_outcome"]

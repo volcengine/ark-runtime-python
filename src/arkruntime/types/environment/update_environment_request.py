@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Dict, Optional
 
 from arkruntime._models import BaseModel
+from pydantic import field_validator
 
 from .env_config import EnvConfig
 from .environment_scope import EnvironmentScope
@@ -43,3 +44,14 @@ class UpdateEnvironmentRequest(BaseModel):
     """
     一期未启用；仅协议占位。
     """
+
+    @field_validator("config")
+    @classmethod
+    def _validate_template_id(cls, config: Optional[EnvConfig]) -> Optional[EnvConfig]:
+        if (
+            config is not None
+            and config.template_id is not None
+            and config.template_id not in ("base", "browser", "computer", "windows-aio")
+        ):
+            raise ValueError("config.template_id is not writable")
+        return config

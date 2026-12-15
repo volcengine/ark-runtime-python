@@ -11,6 +11,7 @@ from typing import Union
 from pydantic import Field
 from typing_extensions import Annotated, TypeAliasType
 
+from .managed_agents_audio_block import ManagedAgentsAudioBlock
 from .managed_agents_document_block import ManagedAgentsDocumentBlock
 from .managed_agents_image_block import ManagedAgentsImageBlock
 from .managed_agents_text_block import ManagedAgentsTextBlock
@@ -24,11 +25,12 @@ ManagedAgentsMessageContentBlock = TypeAliasType(
             ManagedAgentsImageBlock,
             ManagedAgentsDocumentBlock,
             ManagedAgentsVideoBlock,
+            ManagedAgentsAudioBlock,
         ],
         Field(discriminator="type"),
     ],
 )
 """
 `user.message` 的 content 列表元素 tagged union（discriminator = `type`）。
-支持 4 种模态：`text` / `image` / `document` / `video`。
+支持 5 种模态：`text` / `image` / `document` / `video` / `audio`。
 """

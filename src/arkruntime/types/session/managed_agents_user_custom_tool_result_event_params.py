@@ -10,6 +10,7 @@ from typing import List, Literal, Optional
 
 from arkruntime._models import BaseModel
 
+from .after_result import AfterResult
 from .managed_agents_tool_result_content_block import (
     ManagedAgentsToolResultContentBlock,
 )
@@ -21,6 +22,11 @@ class ManagedAgentsUserCustomToolResultEventParams(BaseModel):
     `custom_tool_use_id` 由 agent.custom_tool_use 提供，与 tool_use 路径区分。
     """
 
+    type: Literal["user.custom_tool_result"]
+    after_result: Optional[AfterResult] = None
+    """
+    默认 continue。stop 仅限最后一批，同批及同一调用的重试必须保持一致。
+    """
     custom_tool_use_id: str
     """
     关联的 custom_tool_use_id。
@@ -48,4 +54,3 @@ class ManagedAgentsUserCustomToolResultEventParams(BaseModel):
     self-hosted 宿主按事件投递顺序串行执行工具，不需要 thread 身份，正确路由不依赖
     本字段。
     """
-    type: Literal["user.custom_tool_result"]

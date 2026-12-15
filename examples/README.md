@@ -19,6 +19,8 @@ All service-calling examples are grouped by cloud:
 
 The paired multimodal and sparse embedding examples default to `doubao-embedding-vision-251215` / `skylark-embedding-vision-251215`. The paired image examples default to `doubao-seedream-5-0-pro-260628` / `dola-seedream-5-0-pro-260628`. The paired video-generation examples default to `doubao-seedance-2-0-fast-260128` / `dreamina-seedance-2-0-fast-260128`.
 
+The Seed World example covers [realtime Worlds and Sessions](./volc/seed_world_realtime.py). Run the script with `--help` for its environment variables and operations.
+
 MCP is available in both clouds and its examples explicitly send `ark-beta-mcp: true`. Other built-in tools are CN-only: Web Search sends `ark-beta-web-search: true`, and Doubao App sends `ark-beta-doubao-app: true`.
 
 [`volc/systemone.py`](./volc/systemone.py) evaluates shared state with

@@ -6,10 +6,11 @@
 
 from __future__ import annotations
 
-from typing import List, Literal, Optional
+from typing import Dict, List, Literal, Optional
 
 from arkruntime._models import BaseModel
 
+from .additional_context_entry import AdditionalContextEntry
 from .managed_agents_message_content_block import ManagedAgentsMessageContentBlock
 
 
@@ -23,12 +24,20 @@ class ManagedAgentsUserMessageEventParams(BaseModel):
     declare 成 optional，让 SDK 可以 marshal 出不带 `content` 字段的 wire body。
     """
 
+    type: Literal["user.message"]
+    tool_output: Optional[str] = None
+    """
+    Codex 后台工具结果标记，形如 `<tool_output name="export"/>`，要求非空 content。
+    """
+    additional_context: Optional[Dict[str, AdditionalContextEntry]] = None
+    """
+    Codex 消息的补充上下文，按来源区分。不能与 tool_output 同传。
+    """
     content: Optional[List[ManagedAgentsMessageContentBlock]] = None
     """
-    消息 content：多模态 block 列表（text / image / document / video）。
+    消息 content：多模态 block 列表（text / image / document / video / audio）。
     """
     session_id: Optional[str] = None
     """
     目标 session id；SDK 通常从 URL 路径推断，此字段可省。
     """
-    type: Literal["user.message"]

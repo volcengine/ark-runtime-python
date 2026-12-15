@@ -11,6 +11,7 @@ from typing import Union
 from pydantic import Field
 from typing_extensions import Annotated, TypeAliasType
 
+from .managed_agents_audio_block import ManagedAgentsAudioBlock
 from .managed_agents_document_block import ManagedAgentsDocumentBlock
 from .managed_agents_image_block import ManagedAgentsImageBlock
 from .managed_agents_search_result_block import ManagedAgentsSearchResultBlock
@@ -26,11 +27,12 @@ ManagedAgentsToolResultContentBlock = TypeAliasType(
             ManagedAgentsDocumentBlock,
             ManagedAgentsSearchResultBlock,
             ManagedAgentsVideoBlock,
+            ManagedAgentsAudioBlock,
         ],
         Field(discriminator="type"),
     ],
 )
 """
 `user.tool_result.content` / `user.custom_tool_result.content` 允许的 block
-类型 tagged union：`text` / `image` / `document` / `search_result` / `video`。
+类型 tagged union：`text` / `image` / `document` / `search_result` / `video` / `audio`。
 """

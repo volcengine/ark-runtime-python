@@ -19,6 +19,7 @@ class ManagedAgentsUserDefineOutcomeEventParams(BaseModel):
     跑评测时使用。`max_iterations` 范围 1..=20，缺省由 server 解析为 3。
     """
 
+    type: Literal["user.define_outcome"]
     description: str
     """
     目标描述。
@@ -40,4 +41,3 @@ class ManagedAgentsUserDefineOutcomeEventParams(BaseModel):
     """
     目标 session id。
     """
-    type: Literal["user.define_outcome"]

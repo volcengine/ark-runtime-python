@@ -24,6 +24,7 @@ from .responses import AsyncInputItems, AsyncResponses, InputItems, Responses
 from .sandbox_instances import AsyncSandboxInstances, SandboxInstances
 from .sandbox_metrics import AsyncSandboxMetrics, SandboxMetrics
 from .sandbox_snapshots import AsyncSandboxSnapshots, SandboxSnapshots
+from .seed_world import AsyncSeedWorld, SeedWorld
 from .sessions import (
     AsyncSessionEvents,
     AsyncSessionResources,
@@ -54,6 +55,8 @@ __all__ = [
     "AsyncMultimodalEmbeddings",
     "ContentGeneration",
     "AsyncContentGeneration",
+    "SeedWorld",
+    "AsyncSeedWorld",
     "Images",
     "AsyncImages",
     "Batch",

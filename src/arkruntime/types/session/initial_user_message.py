@@ -21,6 +21,6 @@ class InitialUserMessage(BaseModel):
     初始消息必须带非空 content，可提供事件 ID。
     """
 
+    type: Literal["user.message"]
     id: Optional[str] = None
     content: Annotated[List[ManagedAgentsMessageContentBlock], Field(min_length=1)]
-    type: Literal["user.message"]

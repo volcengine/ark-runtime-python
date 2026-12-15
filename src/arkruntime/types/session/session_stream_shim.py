@@ -225,7 +225,7 @@ class ManagedAgentsUserToolConfirmationEvent(_SessionEventBase):
     tool_use_id: str = ""
     result: str = ""
     deny_message: str = ""
-    turn_id: str = ""
+    turn_id: Optional[str] = ""
 
 
 # ---- Agent output events ---------------------------------------------------
@@ -476,6 +476,7 @@ def decode_session_event(
             type=typ,
             id=obj.get("id", "") or "",
             processed_at=obj.get("processed_at", "") or "",
+            **({"turn_id": obj["turn_id"]} if "turn_id" in obj else {}),
             raw_payload=raw if isinstance(raw, str) else json.dumps(obj),
         )
     try:
@@ -485,6 +486,7 @@ def decode_session_event(
             type=typ,
             id=obj.get("id", "") or "",
             processed_at=obj.get("processed_at", "") or "",
+            **({"turn_id": obj["turn_id"]} if "turn_id" in obj else {}),
             raw_payload=raw if isinstance(raw, str) else json.dumps(obj),
         )
 
