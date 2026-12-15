@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from arkruntime._models import BaseModel
 
@@ -16,6 +16,10 @@ class SendSessionEventsResponse(BaseModel):
     SendSessionEvents 响应体（回执）。
     """
 
+    accepted_event_ids: Optional[List[str]] = None
+    """
+    运行时确认已持久化的 Fork 初始输入 ID。
+    """
     data: List[Dict[str, object]]
     """
     服务端落库 / 转发完成后的事件回声。

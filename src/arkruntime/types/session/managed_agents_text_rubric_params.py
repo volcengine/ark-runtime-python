@@ -16,8 +16,8 @@ class ManagedAgentsTextRubricParams(BaseModel):
     直接以字符串内联的 rubric 文本。
     """
 
+    type: Literal["text"]
     content: str
     """
     rubric 内容。
     """
-    type: Literal["text"]

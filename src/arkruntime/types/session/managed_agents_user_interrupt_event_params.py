@@ -16,6 +16,11 @@ class ManagedAgentsUserInterruptEventParams(BaseModel):
     `user.interrupt`：打断当前进行中的 turn。
     """
 
+    type: Literal["user.interrupt"]
+    scope: Optional[Literal["turn"]] = None
+    """
+    turn 只中断活跃轮次；省略时还会停止目标线程的后台任务。
+    """
     reason: Optional[str] = None
     """
     打断原因（可选）。
@@ -28,4 +33,3 @@ class ManagedAgentsUserInterruptEventParams(BaseModel):
     """
     目标 session_thread_id（可选）。
     """
-    type: Literal["user.interrupt"]

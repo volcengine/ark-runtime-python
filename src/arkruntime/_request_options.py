@@ -50,6 +50,7 @@ class ExtraRequestOptions(TypedDict, total=False):
     timeout: float | Timeout | None
     files: HttpxRequestFiles | None
     idempotency_key: str
+    body: Body | bytes | None
     json_data: Body
     extra_body: AnyMapping
 

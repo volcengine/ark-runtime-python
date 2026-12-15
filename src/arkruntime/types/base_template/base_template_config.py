@@ -20,7 +20,7 @@ from .template_id import TemplateId
 
 class BaseTemplateConfig(BaseModel):
     """
-    可直接传给 CreateEnvironment 的云环境配置；场景模板 ID 与镜像类型分开。
+    基础模板返回的云环境配置。场景模板 ID 与镜像类型分开。
     """
 
     type: EnvConfigType
@@ -51,5 +51,5 @@ class BaseTemplateConfig(BaseModel):
     build_script: Optional[str] = None
     spec: Optional[Spec] = None
     """
-    模板公开支持的运行规格，最大为 8x。
+    模板返回的运行规格，可随新规格扩展。
     """

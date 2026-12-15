@@ -387,11 +387,13 @@ Pass `auto_reconnect=False` to keep a single connection. Async clients also acce
 ```python
 from contextlib import closing
 
-with closing(client.sessions.events.stream(
-    session_id,
-    auto_reconnect=True,
-    on_reconnect=lambda last_id: print("Reconnected after", last_id),
-)) as events:
+with closing(
+    client.sessions.events.stream(
+        session_id,
+        auto_reconnect=True,
+        on_reconnect=lambda last_id: print("Reconnected after", last_id),
+    )
+) as events:
     for event in events:
         print(event.type)
 ```

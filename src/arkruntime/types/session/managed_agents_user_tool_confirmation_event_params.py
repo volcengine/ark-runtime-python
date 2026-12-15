@@ -19,6 +19,11 @@ class ManagedAgentsUserToolConfirmationEventParams(BaseModel):
     runtime 收到后放行 / 拒绝当前 tool_use。
     """
 
+    type: Literal["user.tool_confirmation"]
+    permission_request_id: Optional[str] = None
+    """
+    原样回传工具授权请求的确认卡标识。
+    """
     result: ToolConfirmationResult
     """
     授权结果。
@@ -48,4 +53,3 @@ class ManagedAgentsUserToolConfirmationEventParams(BaseModel):
     """
     关联的 turn id。
     """
-    type: Literal["user.tool_confirmation"]

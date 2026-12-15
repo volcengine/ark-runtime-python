@@ -11,7 +11,7 @@ from enum import Enum
 
 class Spec(str, Enum):
     """
-    模板公开支持的运行规格，最大为 8x。
+    模板返回的运行规格，可随新规格扩展。
     """
 
     field_1x = "1x"

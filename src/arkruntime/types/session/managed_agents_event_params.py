@@ -32,6 +32,7 @@ from .managed_agents_user_tool_confirmation_event_params import (
 from .managed_agents_user_tool_result_event_params import (
     ManagedAgentsUserToolResultEventParams,
 )
+from .span_hook_result_params import SpanHookResultParams
 
 ManagedAgentsEventParams = TypeAliasType(
     "ManagedAgentsEventParams",
@@ -40,6 +41,7 @@ ManagedAgentsEventParams = TypeAliasType(
             ManagedAgentsUserMessageEventParams,
             ManagedAgentsSystemMessageEventParams,
             ManagedAgentsUserInterruptEventParams,
+            SpanHookResultParams,
             ManagedAgentsUserToolConfirmationEventParams,
             ManagedAgentsUserToolResultEventParams,
             ManagedAgentsUserCustomToolResultEventParams,
@@ -49,8 +51,8 @@ ManagedAgentsEventParams = TypeAliasType(
     ],
 )
 """
-客户端可提交的 7 种事件 tagged union（discriminator = `type`）。
-SDK marshal 变体时自动注入 `"type": "<value>"`，调用方不必手填该字段。
+客户端可提交的 8 种事件 tagged union（discriminator = `type`）。
+type 使用各变体的完整事件名。
 
 变体名的 `.` 通过反引号 escape，但 discriminator 值就是原始形态
 （如 `"user.message"`）。

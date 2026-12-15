@@ -40,7 +40,7 @@ class EnvConfig(BaseModel):
     """
     template_id: Optional[TemplateId] = None
     """
-    逻辑基础镜像模板，支持 base 和 browser。
+    逻辑基础镜像。创建和更新环境支持 base、browser、computer 和 windows-aio，后两种由服务端校验 CUA 权限。响应可返回新镜像类型。
     """
     build_script: Optional[str] = None
     """

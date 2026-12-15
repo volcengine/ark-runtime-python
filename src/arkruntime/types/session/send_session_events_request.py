@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from typing import List
+from typing import List, Optional
 
 from arkruntime._models import BaseModel
 
@@ -18,6 +18,10 @@ class SendSessionEventsRequest(BaseModel):
     SendSessionEvents 请求体。
     """
 
+    dry_run: Optional[bool] = None
+    """
+    仅校验本批事件。
+    """
     events: List[ManagedAgentsEventParams]
     """
     事件列表；按 `type` 路由到具体事件类型。

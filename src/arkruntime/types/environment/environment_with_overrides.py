@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Literal, Optional
 
 from arkruntime._models import BaseModel
+from pydantic import field_validator
 
 from .env_config import EnvConfig
 
@@ -31,3 +32,14 @@ class EnvironmentWithOverrides(BaseModel):
     """
     运行时配置覆写；省略表示继承 base。
     """
+
+    @field_validator("config")
+    @classmethod
+    def _validate_template_id(cls, config: Optional[EnvConfig]) -> Optional[EnvConfig]:
+        if (
+            config is not None
+            and config.template_id is not None
+            and config.template_id not in ("base", "browser")
+        ):
+            raise ValueError("config.template_id is not writable")
+        return config

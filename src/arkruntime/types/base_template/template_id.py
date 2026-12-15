@@ -12,3 +12,5 @@ from enum import Enum
 class TemplateId(str, Enum):
     base = "base"
     browser = "browser"
+    computer = "computer"
+    windows_aio = "windows-aio"

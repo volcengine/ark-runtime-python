@@ -19,6 +19,7 @@ class ManagedAgentsSystemMessageEventParams(BaseModel):
     补充、外部 world state 灌注等场景）。`content` 是文本 block 列表。
     """
 
+    type: Literal["system.message"]
     content: Optional[List[ManagedAgentsSystemContentBlock]] = None
     """
     消息 content：目前仅支持文本块。
@@ -31,4 +32,3 @@ class ManagedAgentsSystemMessageEventParams(BaseModel):
     """
     目标 session_thread_id（可选）。
     """
-    type: Literal["system.message"]

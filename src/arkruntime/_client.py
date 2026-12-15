@@ -18,6 +18,7 @@ from volcenginesdkcore.rest import ApiException
 
 from . import resources
 from ._base_client import AsyncAPIClient, SyncAPIClient
+from ._compat import cached_property
 from ._constants import (
     _CLOUD_PRESETS,
     _DEFAULT_ADVISORY_REFRESH_TIMEOUT,
@@ -146,6 +147,10 @@ class Ark(SyncAPIClient):
         self.checkpoints = resources.Checkpoints(self)
         self.skills = resources.Skills(self)
         self.vaults = resources.Vaults(self)
+
+    @cached_property
+    def seed_world(self) -> resources.SeedWorld:
+        return resources.SeedWorld(self)
 
     @classmethod
     def volc(cls, **kwargs) -> "Ark":
@@ -309,6 +314,10 @@ class AsyncArk(AsyncAPIClient):
         self.checkpoints = resources.AsyncCheckpoints(self)
         self.skills = resources.AsyncSkills(self)
         self.vaults = resources.AsyncVaults(self)
+
+    @cached_property
+    def seed_world(self) -> resources.AsyncSeedWorld:
+        return resources.AsyncSeedWorld(self)
 
     @classmethod
     def volc(cls, **kwargs) -> "AsyncArk":
